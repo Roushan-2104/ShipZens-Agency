@@ -31,6 +31,15 @@
   --color-lime: oklch(90.6% 0.17 124.7);
   --color-lime-ink: oklch(46% 0.13 128);
 
+  /* Lab covers: each project's own colours, used only on its cover */
+  --color-lab-burgundy: oklch(33% 0.11 15);
+  --color-lab-gold: oklch(80% 0.11 85);
+  --color-lab-cream: oklch(93% 0.025 80);
+  --color-lab-cream-ink: oklch(35% 0.04 60);
+  --color-lab-dusk: oklch(27% 0.05 265);
+  --color-lab-dusk-ink: oklch(89% 0.04 70);
+  --font-devanagari: "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", var(--font-body);
+
   /* Faces */
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
@@ -366,6 +375,45 @@ a {
 .sys-step[data-state="active"] .sys-mark {
   background: var(--color-lime);
   border-color: var(--color-lime);
+}
+
+/* ---- Lab: covers and status labels ---- */
+.lab-cover-lajjha {
+  background: var(--color-lab-burgundy);
+}
+
+.lab-gold {
+  color: var(--color-lab-gold);
+}
+
+.lab-gold[lang="hi"] {
+  font-family: var(--font-devanagari);
+}
+
+.lab-gold-rule {
+  background: var(--color-lab-gold);
+}
+
+.lab-cover-allure {
+  background: var(--color-lab-cream);
+  color: var(--color-lab-cream-ink);
+}
+
+.lab-cover-rechitta {
+  background: var(--color-lab-dusk);
+  color: var(--color-lab-dusk-ink);
+}
+
+.lab-status {
+  border: 1px solid var(--color-line-paper);
+  border-radius: var(--radius-control);
+  padding: var(--space-3xs) var(--space-xs);
+  color: var(--color-ink-2);
+}
+
+.lab-status-live {
+  border-color: var(--color-lime-ink);
+  color: var(--color-lime-ink);
 }
 
 /* ---- Motion safety ---- */
