@@ -3,7 +3,11 @@
  * workflow we can set up; the copy is ours and the demo runs on sample data.
  */
 
-export type SysNode = { id: string; label: string; tool?: string; col: number; row: number };
+export type IconName =
+  | "mail" | "spark" | "tag" | "doc" | "check" | "chat" | "form" | "globe" | "search" | "note"
+  | "database" | "phone" | "folder" | "download" | "scan" | "table" | "bot" | "forward" | "bell";
+
+export type SysNode = { id: string; label: string; tool?: string; icon: IconName; col: number; row: number };
 
 export type System = {
   id: string;
@@ -23,17 +27,17 @@ export const SYSTEMS: System[] = [
     title: "Every email sorted, the important ones already drafted.",
     tools: ["Gmail", "OpenAI", "Slack"],
     nodes: [
-      { id: "in", label: "New email", tool: "Gmail", col: 0, row: 2 },
-      { id: "sort", label: "AI sorts it", col: 1, row: 2 },
-      { id: "sales", label: "Sales", col: 2, row: 0 },
-      { id: "support", label: "Support", col: 2, row: 1 },
-      { id: "finance", label: "Finance", col: 2, row: 2 },
-      { id: "internal", label: "Internal", col: 2, row: 3 },
-      { id: "promo", label: "Promotion", col: 2, row: 4 },
-      { id: "draft", label: "AI drafts", col: 3, row: 1 },
-      { id: "skip", label: "Mark as read", col: 3, row: 4 },
-      { id: "gmail", label: "Draft in Gmail", tool: "Gmail", col: 4, row: 1 },
-      { id: "slack", label: "Heads-up", tool: "Slack", col: 5, row: 1 },
+      { id: "in", label: "New email", tool: "Gmail", icon: "mail", col: 0, row: 2 },
+      { id: "sort", label: "AI sorts it", icon: "spark", col: 1, row: 2 },
+      { id: "sales", label: "Sales", icon: "tag", col: 2, row: 0 },
+      { id: "support", label: "Support", icon: "tag", col: 2, row: 1 },
+      { id: "finance", label: "Finance", icon: "tag", col: 2, row: 2 },
+      { id: "internal", label: "Internal", icon: "tag", col: 2, row: 3 },
+      { id: "promo", label: "Promotion", icon: "tag", col: 2, row: 4 },
+      { id: "draft", label: "AI drafts", icon: "doc", col: 3, row: 1 },
+      { id: "skip", label: "Mark as read", icon: "check", col: 3, row: 4 },
+      { id: "gmail", label: "Draft in Gmail", tool: "Gmail", icon: "doc", col: 4, row: 1 },
+      { id: "slack", label: "Heads-up", tool: "Slack", icon: "chat", col: 5, row: 1 },
     ],
     edges: [
       ["in", "sort"],
@@ -65,13 +69,13 @@ export const SYSTEMS: System[] = [
     title: "New leads researched, saved and called back.",
     tools: ["Airtable", "OpenAI", "Tavily", "Vapi"],
     nodes: [
-      { id: "form", label: "Website form", col: 0, row: 1 },
-      { id: "site", label: "Read their site", col: 1, row: 0 },
-      { id: "linkedin", label: "Find LinkedIn", tool: "Tavily", col: 2, row: 1 },
-      { id: "summary", label: "Lead summary", tool: "AI", col: 3, row: 0 },
-      { id: "crm", label: "Save the lead", tool: "Airtable", col: 3, row: 2 },
-      { id: "brief", label: "Call brief", tool: "AI", col: 4, row: 1 },
-      { id: "call", label: "Voice call", tool: "Vapi", col: 5, row: 1 },
+      { id: "form", label: "Website form", icon: "form", col: 0, row: 1 },
+      { id: "site", label: "Read their site", icon: "globe", col: 1, row: 0 },
+      { id: "linkedin", label: "Find LinkedIn", tool: "Tavily", icon: "search", col: 2, row: 1 },
+      { id: "summary", label: "Lead summary", tool: "AI", icon: "note", col: 3, row: 0 },
+      { id: "crm", label: "Save the lead", tool: "Airtable", icon: "database", col: 3, row: 2 },
+      { id: "brief", label: "Call brief", tool: "AI", icon: "spark", col: 4, row: 1 },
+      { id: "call", label: "Voice call", tool: "Vapi", icon: "phone", col: 5, row: 1 },
     ],
     edges: [
       ["form", "site"],
@@ -97,11 +101,11 @@ export const SYSTEMS: System[] = [
     title: "Invoices and receipts, straight into a spreadsheet.",
     tools: ["Google Drive", "LlamaParse", "OpenAI", "Google Sheets"],
     nodes: [
-      { id: "drive", label: "Drive folder", tool: "Google Drive", col: 0, row: 1 },
-      { id: "fetch", label: "Pick up each file", col: 1, row: 0 },
-      { id: "parse", label: "Scan to text", tool: "LlamaParse", col: 2, row: 1 },
-      { id: "fields", label: "Pull out fields", tool: "AI", col: 3, row: 0 },
-      { id: "sheet", label: "New row", tool: "Google Sheets", col: 4, row: 1 },
+      { id: "drive", label: "Drive folder", tool: "Google Drive", icon: "folder", col: 0, row: 1 },
+      { id: "fetch", label: "Pick up each file", icon: "download", col: 1, row: 0 },
+      { id: "parse", label: "Scan to text", tool: "LlamaParse", icon: "scan", col: 2, row: 1 },
+      { id: "fields", label: "Pull out fields", tool: "AI", icon: "spark", col: 3, row: 0 },
+      { id: "sheet", label: "New row", tool: "Google Sheets", icon: "table", col: 4, row: 1 },
     ],
     edges: [
       ["drive", "fetch"],
@@ -123,13 +127,13 @@ export const SYSTEMS: System[] = [
     title: "Support replies drafted from your own documents.",
     tools: ["Gmail", "OpenAI", "Pinecone", "Telegram"],
     nodes: [
-      { id: "email", label: "New email", tool: "Gmail", col: 0, row: 1 },
-      { id: "check", label: "Support question?", tool: "AI", col: 1, row: 1 },
-      { id: "agent", label: "Support agent", tool: "AI", col: 2, row: 0 },
-      { id: "other", label: "Pass it on", col: 2, row: 2 },
-      { id: "docs", label: "Search your docs", tool: "Pinecone", col: 3, row: 0 },
-      { id: "draft", label: "Draft the answer", tool: "Gmail", col: 4, row: 0 },
-      { id: "notify", label: "Ping you", tool: "Telegram", col: 5, row: 1 },
+      { id: "email", label: "New email", tool: "Gmail", icon: "mail", col: 0, row: 1 },
+      { id: "check", label: "Support question?", tool: "AI", icon: "spark", col: 1, row: 1 },
+      { id: "agent", label: "Support agent", tool: "AI", icon: "bot", col: 2, row: 0 },
+      { id: "other", label: "Pass it on", icon: "forward", col: 2, row: 2 },
+      { id: "docs", label: "Search your docs", tool: "Pinecone", icon: "search", col: 3, row: 0 },
+      { id: "draft", label: "Draft the answer", tool: "Gmail", icon: "doc", col: 4, row: 0 },
+      { id: "notify", label: "Ping you", tool: "Telegram", icon: "bell", col: 5, row: 1 },
     ],
     edges: [
       ["email", "check"],

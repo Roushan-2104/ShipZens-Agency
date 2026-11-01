@@ -32,7 +32,7 @@ export function About() {
   }, []);
 
   return (
-    <section ref={section} id="about" data-studio="editorial" className="studio-editorial relative border-t border-rule" aria-labelledby="about-title">
+    <section ref={section} id="about" data-studio="editorial" className="studio-editorial cut-out relative border-t border-rule" aria-labelledby="about-title">
       <div className="container-studio pt-28 pb-28 md:pt-52 md:pb-44">
         <div className="grid grid-cols-12 gap-x-6">
           <h2 id="about-title" className="type-display col-span-12 md:col-span-7" style={{ fontSize: "var(--text-display)" }}>

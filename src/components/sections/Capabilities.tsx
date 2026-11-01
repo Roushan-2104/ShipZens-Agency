@@ -4,6 +4,7 @@ import gsap from "gsap";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ACTIVE_LINE, REDUCE_QUERY, clamp01, registerWaypoint } from "@/components/flight/flight";
+import { useNearViewport } from "@/lib/near";
 
 const CAPABILITIES = [
   {
@@ -46,6 +47,7 @@ export function Capabilities() {
   const [scrolled, setScrolled] = useState(-1);
   const [hovered, setHovered] = useState<number | null>(null);
   const active = hovered ?? scrolled;
+  const near = useNearViewport(section);
   const activeRef = useRef(active);
   useEffect(() => {
     activeRef.current = active;
@@ -57,7 +59,7 @@ export function Capabilities() {
     let last = -2;
     const tick = () => {
       const el = line.current;
-      if (!el) return;
+      if (!el || !near.current) return;
       const vh = window.innerHeight;
       const d = reduce.matches ? 1 : lineProgress(el.getBoundingClientRect().top, vh);
       el.style.transform = `scaleX(${d})`;
@@ -72,7 +74,7 @@ export function Capabilities() {
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
-  }, []);
+  }, [near]);
 
   // The bird: on the tip of the line while it draws, then beside the active capability.
   useEffect(() => {
@@ -104,7 +106,7 @@ export function Capabilities() {
   }, []);
 
   return (
-    <section ref={section} id="capabilities" data-studio="editorial" className="studio-editorial relative" aria-labelledby="capabilities-title">
+    <section ref={section} id="capabilities" data-studio="editorial" className="studio-editorial cut-in relative" aria-labelledby="capabilities-title">
       <div className="container-studio pt-16">
         {/* The flight line from the hero, drawn into this section by the bird */}
         <div ref={line} aria-hidden className="h-[1.5px] origin-right bg-lime-ink" style={{ transform: "scaleX(0)" }} />

@@ -34,15 +34,6 @@
   /* Feedback: form errors, on porcelain */
   --color-error: oklch(50% 0.17 27);
 
-  /* Lab covers: each project's own colours, used only on its cover */
-  --color-lab-burgundy: oklch(33% 0.11 15);
-  --color-lab-gold: oklch(80% 0.11 85);
-  --color-lab-cream: oklch(93% 0.025 80);
-  --color-lab-cream-ink: oklch(35% 0.04 60);
-  --color-lab-dusk: oklch(27% 0.05 265);
-  --color-lab-dusk-ink: oklch(89% 0.04 70);
-  --font-devanagari: "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", var(--font-body);
-
   /* Faces */
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
@@ -198,6 +189,42 @@ body {
   background: linear-gradient(to bottom, var(--color-night) 68%, var(--color-night-floor) 100%);
 }
 
+/* Studio cuts: a porcelain section opens out of the night as it arrives, and narrows back into it as it
+   leaves. Scroll-driven, no JavaScript; browsers without scroll timelines simply show the page. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cut-in {
+      animation: studio-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .cut-out {
+      animation: studio-close linear both;
+      animation-timeline: view();
+      animation-range: exit 45% exit 100%;
+    }
+  }
+}
+
+@keyframes studio-open {
+  from {
+    clip-path: inset(0 7% 0 7%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes studio-close {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 7% 0 7%);
+  }
+}
+
 /* ---- Containers ---- */
 .container-studio {
   width: 100%;
@@ -305,6 +332,49 @@ body {
   color: var(--color-ink);
 }
 
+/* ---- Flight Path: stage cards lean back until the bird reaches them ---- */
+.flight-stages {
+  perspective: 1400px;
+}
+
+.flight-card {
+  transform-origin: 50% 0;
+  transform: rotateX(24deg) translate3d(0, 34px, -60px);
+  transition: transform 1100ms var(--ease-out);
+}
+
+[data-reached="true"] > .flight-card {
+  transform: none;
+}
+
+.flight-numeral {
+  position: absolute;
+  z-index: -1;
+  top: -0.18em;
+  right: -0.06em;
+  font-size: clamp(7rem, 15vw, 14rem);
+  font-variation-settings: "wdth" 125;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-rule);
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+  transition: -webkit-text-stroke-color var(--dur-long) var(--ease-out);
+}
+
+[data-reached="true"] > .flight-numeral {
+  -webkit-text-stroke-color: var(--color-line-paper);
+}
+
+@media (max-width: 767px) {
+  .flight-numeral {
+    font-size: 6.5rem;
+    right: 0;
+  }
+}
+
 /* ---- Intelligent Systems: tabs, the workflow graph and its step list ---- */
 .sys-tab {
   color: var(--color-steel);
@@ -357,6 +427,42 @@ body {
 .sys-node[data-state="active"] text,
 .sys-node[data-state="done"] text {
   fill: var(--color-porcelain);
+}
+
+/* The 3D floor dissolves toward the stage edges */
+.sys3d-fade {
+  mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, black 62%, transparent 100%);
+}
+
+/* Labels riding the 3D tiles: HTML over the canvas, so the type stays crisp */
+.sys3d-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-steel);
+  font-size: var(--text-meta);
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: color var(--dur-short) var(--ease-out), opacity var(--dur-long) var(--ease-out);
+  will-change: transform;
+}
+
+.sys3d-label[data-state="active"],
+.sys3d-label[data-state="done"] {
+  color: var(--color-porcelain);
+}
+
+.sys3d-label[data-state="active"] svg {
+  color: var(--color-lime);
+}
+
+.sys3d-tool {
+  font-size: 0.6875rem;
+  opacity: 0.75;
 }
 
 .sys-step {
@@ -530,31 +636,41 @@ body {
   text-underline-offset: 2px;
 }
 
-/* ---- Lab: covers and status labels ---- */
-.lab-cover-lajjha {
-  background: var(--color-lab-burgundy);
+/* ---- Lab: real media, its control and status labels ---- */
+.lab-cover {
+  position: relative;
 }
 
-.lab-gold {
-  color: var(--color-lab-gold);
+.lab-media {
+  transform: scale(1.001);
+  transition: transform 900ms var(--ease-out);
 }
 
-.lab-gold[lang="hi"] {
-  font-family: var(--font-devanagari);
+li:hover > article .lab-media {
+  transform: scale(1.035);
 }
 
-.lab-gold-rule {
-  background: var(--color-lab-gold);
+.lab-clip-toggle {
+  position: absolute;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
+  min-height: 36px;
+  padding-inline: var(--space-sm);
+  border: 1px solid var(--color-line-night);
+  border-radius: var(--radius-control);
+  background: var(--color-night);
+  color: var(--color-porcelain);
+  font-size: var(--text-meta);
+  cursor: pointer;
+  transition: border-color var(--dur-short) var(--ease-out);
 }
 
-.lab-cover-allure {
-  background: var(--color-lab-cream);
-  color: var(--color-lab-cream-ink);
+.lab-clip-toggle:hover {
+  border-color: var(--color-line-night-strong);
 }
 
-.lab-cover-rechitta {
-  background: var(--color-lab-dusk);
-  color: var(--color-lab-dusk-ink);
+.lab-clip-toggle:focus-visible {
+  outline-color: var(--color-lime);
 }
 
 .lab-status {

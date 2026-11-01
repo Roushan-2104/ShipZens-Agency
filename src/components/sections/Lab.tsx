@@ -1,89 +1,89 @@
 "use client";
 
 import gsap from "gsap";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Flightmark } from "@/components/brand/Flightmark";
-import { registerWaypoint } from "@/components/flight/flight";
+import { REDUCE_QUERY, registerWaypoint } from "@/components/flight/flight";
+import { useNearViewport } from "@/lib/near";
 
 type Status = "LIVE" | "IN DEVELOPMENT" | "EXPERIMENT" | "CONCEPT";
 
-/** The six cities Rechitta briefs at once, at 04:11 UTC today, in their own time. */
-const CITIES = [
-  { name: "London", tz: "Europe/London" },
-  { name: "Paris", tz: "Europe/Paris" },
-  { name: "Moscow", tz: "Europe/Moscow" },
-  { name: "Riyadh", tz: "Asia/Riyadh" },
-  { name: "Mumbai", tz: "Asia/Kolkata" },
-  { name: "Shanghai", tz: "Asia/Shanghai" },
-];
+const subscribeReduce = (cb: () => void) => {
+  const m = window.matchMedia(REDUCE_QUERY);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 
-function cityTimes() {
-  const at = new Date();
-  at.setUTCHours(4, 11, 0, 0);
-  return CITIES.map((c) => ({
-    name: c.name,
-    time: new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: c.tz }).format(at),
-  }));
-}
+/**
+ * A real screen recording of the project. It plays only while on screen, never under reduced motion
+ * unless asked, and always has a visible pause control.
+ */
+function Clip({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const reduce = useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE_QUERY).matches, () => true);
+  const [paused, setPaused] = useState(false);
+  const wantsPlay = !paused && !reduce;
+  const [playing, setPlaying] = useState(false);
 
-/* ---- Covers: typographic, drawn from each project's own direction; no stand-in screenshots ---- */
-
-function LajjhaCover() {
-  return (
-    <div className="lab-cover-lajjha flex h-full flex-col justify-between p-6 md:p-8">
-      <span className="lab-gold-rule block h-px w-16" />
-      <p lang="hi" className="lab-gold leading-none" style={{ fontSize: "clamp(4rem, 9vw, 8.5rem)" }}>
-        लज्जा
-      </p>
-      <p className="lab-gold text-[0.9375rem]">Heritage, turned up.</p>
-    </div>
-  );
-}
-
-function AllureCover() {
-  return (
-    <div className="lab-cover-allure flex h-full flex-col justify-between p-6 md:p-8">
-      <p className="type-display leading-none" style={{ fontSize: "clamp(2.25rem, 4.4vw, 4rem)", fontVariationSettings: '"wdth" 70' }}>
-        Allure
-        <br />
-        Interiors
-      </p>
-      <ul className="flex flex-col gap-1 text-[0.9375rem]" role="list">
-        <li>Homeowners</li>
-        <li>Designers</li>
-        <li>Builders</li>
-      </ul>
-    </div>
-  );
-}
-
-function RechittaCover() {
-  const [times, setTimes] = useState<{ name: string; time: string }[] | null>(null);
   useEffect(() => {
-    // Local times depend on today's daylight-saving rules, so they are worked out in the browser.
-    const id = requestAnimationFrame(() => setTimes(cityTimes()));
-    return () => cancelAnimationFrame(id);
-  }, []);
+    const v = video.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && wantsPlay) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [wantsPlay]);
+
   return (
-    <div className="lab-cover-rechitta flex h-full flex-col justify-between p-6 md:p-8">
-      <p className="type-meta" style={{ fontSize: "clamp(2.5rem, 5.4vw, 4.75rem)", lineHeight: 1 }}>
-        04:11 UTC
-      </p>
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[0.875rem]" role="list">
-        {(times ?? CITIES.map((c) => ({ name: c.name, time: "--:--" }))).map((c) => (
-          <li key={c.name} className="flex justify-between gap-3">
-            <span>{c.name}</span>
-            <span className="type-meta">{c.time}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="relative h-full w-full">
+      <video
+        ref={video}
+        className="lab-media h-full w-full object-cover"
+        src={src}
+        poster={poster}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-label={label}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <button
+        type="button"
+        className="lab-clip-toggle"
+        aria-label={playing ? `Pause the ${label}` : `Play the ${label}`}
+        onClick={() => {
+          const v = video.current;
+          if (!v) return;
+          if (playing) {
+            setPaused(true);
+            v.pause();
+          } else {
+            setPaused(false);
+            v.play().catch(() => {});
+          }
+        }}
+      >
+        {playing ? "Pause" : "Play"}
+      </button>
     </div>
   );
+}
+
+function Still({ src, alt }: { src: string; alt: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a small pre-sized WebP from /public; nothing for the optimizer to do
+  return <img src={src} alt={alt} loading="lazy" decoding="async" className="lab-media h-full w-full object-cover" />;
 }
 
 function FlightmarkCover() {
   return (
-    <div className="studio-flight grid h-full place-items-center bg-graphite p-6 text-atmosphere">
+    <div className="grid h-full place-items-center bg-graphite p-6 text-atmosphere">
       <Flightmark variant="outline" className="h-auto w-[46%]" />
     </div>
   );
@@ -95,27 +95,27 @@ const PROJECTS: { name: string; status: Status; kind: string; line: string; cove
     status: "CONCEPT",
     kind: "3D storytelling store",
     line: "An unsolicited redesign of a jewellery label's store, with four real pieces modelled in 3D.",
-    cover: <LajjhaCover />,
+    cover: <Clip src="/lab/lajjha.mp4" poster="/lab/lajjha-poster.webp" label="screen recording of the Lajjha concept store" />,
     span: "md:col-span-7",
-    ratio: "aspect-[4/3]",
+    ratio: "aspect-video",
   },
   {
     name: "Allure Interiors",
     status: "CONCEPT",
     kind: "Investor prototype",
     line: "An interior design marketplace, shown as a cinematic landing page and offline portals.",
-    cover: <AllureCover />,
+    cover: <Clip src="/lab/allure.mp4" poster="/lab/allure-poster.webp" label="screen recording of the Allure Interiors prototype" />,
     span: "md:col-span-4 md:col-start-9 md:mt-40",
-    ratio: "aspect-[4/3] md:aspect-[4/5]",
+    ratio: "aspect-[16/10]",
   },
   {
     name: "Rechitta",
     status: "CONCEPT",
     kind: "Cinematic launch site",
     line: "A film-directed launch site for Dubai property, briefing brokers in six cities at once.",
-    cover: <RechittaCover />,
-    span: "md:col-span-5 md:col-start-2",
-    ratio: "aspect-[4/3] md:aspect-[4/5]",
+    cover: <Still src="/lab/rechitta.webp" alt="The Rechitta site: Dubai's skyline at dawn with the glowing orb that guides visitors" />,
+    span: "md:col-span-6 md:col-start-2",
+    ratio: "aspect-video",
   },
   {
     name: "The Flightmark",
@@ -123,7 +123,7 @@ const PROJECTS: { name: string; status: Status; kind: string; line: string; cove
     kind: "Identity in 3D",
     line: "Our mark, sculpted in code from the logo's own path. You met it up top.",
     cover: <FlightmarkCover />,
-    span: "md:col-span-5 md:col-start-8 md:mt-56",
+    span: "md:col-span-4 md:col-start-9 md:mt-48",
     ratio: "aspect-[4/3]",
   },
 ];
@@ -137,10 +137,12 @@ export function Lab() {
   const covers = useRef<(HTMLDivElement | null)[]>([]);
   const active = useRef(0);
   const hovered = useRef<number | null>(null);
+  const near = useNearViewport(section);
 
   // The piece nearest the middle of the screen holds the bird, unless the pointer is on another.
   useEffect(() => {
     const tick = () => {
+      if (!near.current) return;
       const mid = window.innerHeight / 2;
       let best = 0;
       let dist = Infinity;
@@ -157,7 +159,7 @@ export function Lab() {
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
-  }, []);
+  }, [near]);
 
   useEffect(() => {
     const el = section.current;
@@ -175,7 +177,7 @@ export function Lab() {
   }, []);
 
   return (
-    <section ref={section} id="lab" data-studio="editorial" className="studio-editorial relative" aria-labelledby="lab-title">
+    <section ref={section} id="lab" data-studio="editorial" className="studio-editorial cut-in relative" aria-labelledby="lab-title">
       <div className="container-studio pt-24 pb-28 md:pt-36 md:pb-60">
         <div className="grid grid-cols-12 gap-x-6">
           <h2 id="lab-title" className="type-display col-span-12 md:col-span-8" style={{ fontSize: "var(--text-display)" }}>
@@ -203,8 +205,7 @@ export function Lab() {
                   ref={(n) => {
                     covers.current[i] = n;
                   }}
-                  aria-hidden
-                  className={`lab-cover overflow-hidden ${p.ratio}`}
+                  className={`lab-cover overflow-hidden bg-night ${p.ratio}`}
                 >
                   {p.cover}
                 </div>

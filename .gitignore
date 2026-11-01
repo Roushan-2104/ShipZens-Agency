@@ -22,7 +22,25 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+*.key
+*.p12
+.secrets/
+
+# editors
+.vscode/
+.idea/
+
+# AI assistant settings and skills: local to each machine, never in the repo
+.claude/
+CLAUDE.local.md
+
+# Private team notes: memory.md stays on our machines only
+memory.md
+
+# design tooling output (lint screenshots and logs)
+.hallmark/
 
 # debug
 npm-debug.log*

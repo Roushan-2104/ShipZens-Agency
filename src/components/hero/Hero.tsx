@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Flightmark } from "@/components/brand/Flightmark";
+import { canRender3D } from "@/lib/webgl";
 import { HANDOFF_END, clamp01, handoffPoint, registerWaypoint, smoothstep } from "@/components/flight/flight";
 import type { HeroExit } from "./BirdScene";
 
@@ -14,22 +15,6 @@ gsap.registerPlugin(useGSAP);
 const BirdScene = dynamic(() => import("./BirdScene"), { ssr: false });
 
 type Stage = "poster" | "scene";
-
-let webglCache: boolean | null = null;
-function canRender3D() {
-  if (webglCache !== null) return webglCache;
-  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 4) {
-    return (webglCache = false);
-  }
-  try {
-    const c = document.createElement("canvas");
-    webglCache = !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    webglCache = false;
-  }
-  return webglCache;
-}
 
 const noop = () => () => {};
 const REDUCE = "(prefers-reduced-motion: reduce)";

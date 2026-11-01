@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
 import { REDUCE_QUERY, registerWaypoint } from "@/components/flight/flight";
+import { useNearViewport } from "@/lib/near";
 
 const STAGES = [
   { name: "Discover", line: "We learn the business, the audience and what success looks like before anything is drawn.", ends: "Ends with a short brief we both sign off." },
@@ -47,6 +48,9 @@ export function FlightPath() {
   const stages = useRef<(HTMLLIElement | null)[]>([]);
   const heads = useRef<(HTMLHeadingElement | null)[]>([]);
   const dots = useRef<(SVGCircleElement | null)[]>([]);
+  const numerals = useRef<(HTMLSpanElement | null)[]>([]);
+  const sparks = useRef<(SVGCircleElement | null)[]>([]);
+  const near = useNearViewport(section);
   /** The measured path: samples along it, the length at each stage's node, and its total length. */
   const geo = useRef({ samples: [] as { l: number; x: number; y: number }[], nodes: [] as number[], total: 0, narrow: false });
 
@@ -65,8 +69,11 @@ export function FlightPath() {
       const gutter = parseFloat(getComputedStyle(box).paddingLeft) || 20;
       s.setAttribute("viewBox", `0 0 ${w} ${h}`);
       const nodes: Pt[] = heads.current.map((el, i) => {
-        const hr = el!.getBoundingClientRect();
-        const y = hr.top - b.top + hr.height / 2;
+        // Layout offsets, not on-screen boxes: the stage cards tilt as the bird arrives, and the
+        // route must run past where each heading settles, not where it leans.
+        const li = stages.current[i]!;
+        const card = el!.offsetParent as HTMLElement;
+        const y = li.getBoundingClientRect().top - b.top + card.offsetTop + el!.offsetTop + el!.offsetHeight / 2;
         // Phones: a gentle weave in the margin beside the text (the track's own padding is the gutter).
         const x = narrow ? gutter + (i % 2 ? 26 : 6) : w * (i % 2 ? 0.36 : 0.64);
         return { x, y };
@@ -117,15 +124,65 @@ export function FlightPath() {
       return { l: target <= 0 ? 0 : p.l, x: top.left + p.x, y: top.top + p.y, heading, total, left: top.left, topY: top.top };
     };
 
+    // Sparks: a small pool of dots shed by the line as it is drawn.
+    const pool = Array.from({ length: 22 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0 }));
+    let next = 0;
+    let lastL = -1;
+
     const tick = () => {
-      const at = locate(window.innerHeight);
+      if (!near.current) return;
+      const vh = window.innerHeight;
+      // Reads first (layout), then writes, so the browser lays the page out once per frame.
+      const at = locate(vh);
       if (!at || !flown.current) return;
+      const drift = geo.current.narrow || reduce.matches ? 0 : -0.18;
+      const offsets = drift ? numerals.current.map((n) => (n ? n.parentElement!.getBoundingClientRect() : null)) : [];
       const drawn = reduce.matches ? at.total : at.l;
       flown.current.style.strokeDashoffset = String(at.total - drawn);
       geo.current.nodes.forEach((nl, i) => {
         const reached = reduce.matches || drawn >= nl - 1;
         stages.current[i]?.setAttribute("data-reached", String(reached));
         dots.current[i]?.setAttribute("data-reached", String(reached));
+      });
+
+      if (reduce.matches) return;
+      // Giant stage numbers drift a little slower than the page, so they sit in a deeper layer.
+      // Phones keep them still: stages are close together there and drifting numbers would cross.
+      numerals.current.forEach((n, k) => {
+        const r = offsets[k];
+        if (!n || !r) return;
+        const off = r.top + r.height / 2 - vh / 2;
+        n.style.transform = `translate3d(0, ${(off * drift).toFixed(1)}px, 0)`;
+      });
+      const dr = gsap.ticker.deltaRatio(60);
+      const moved = lastL >= 0 ? at.l - lastL : 0;
+      lastL = at.l;
+      if (Math.abs(moved) > 1.5 && at.l > 0 && at.l < at.total) {
+        const count = Math.min(3, Math.ceil(Math.abs(moved) / 10));
+        for (let k = 0; k < count; k++) {
+          const sp = pool[next++ % pool.length];
+          const a = Math.random() * Math.PI * 2;
+          sp.x = at.x - at.left;
+          sp.y = at.y - at.topY;
+          sp.vx = Math.cos(a) * (0.4 + Math.random() * 0.9);
+          sp.vy = Math.sin(a) * (0.4 + Math.random() * 0.9) - 0.25;
+          sp.life = 1;
+        }
+      }
+      pool.forEach((sp, k) => {
+        const c = sparks.current[k];
+        if (!c) return;
+        if (sp.life <= 0) {
+          if (c.getAttribute("opacity") !== "0") c.setAttribute("opacity", "0");
+          return;
+        }
+        sp.x += sp.vx * dr;
+        sp.y += sp.vy * dr;
+        sp.life -= 0.022 * dr;
+        c.setAttribute("cx", sp.x.toFixed(1));
+        c.setAttribute("cy", sp.y.toFixed(1));
+        c.setAttribute("r", (0.8 + sp.life * 1.8).toFixed(2));
+        c.setAttribute("opacity", Math.max(0, sp.life).toFixed(2));
       });
     };
     gsap.ticker.add(tick);
@@ -150,15 +207,26 @@ export function FlightPath() {
       gsap.ticker.remove(tick);
       unregister();
     };
-  }, []);
+  }, [near]);
 
   return (
-    <section ref={section} id="process" data-studio="editorial" className="studio-editorial relative" aria-labelledby="process-title">
+    <section ref={section} id="process" data-studio="editorial" className="studio-editorial cut-out relative" aria-labelledby="process-title">
       <div ref={track} className="container-studio relative">
         {/* The flight path: the full route as a hairline, the flown part drawn over it */}
         <svg ref={svg} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
           <path ref={route} fill="none" stroke="var(--color-rule)" strokeWidth={1} />
           <path ref={flown} fill="none" stroke="var(--color-lime-ink)" strokeWidth={1.5} strokeLinecap="round" />
+          {Array.from({ length: 22 }, (_, k) => (
+            <circle
+              key={`spark-${k}`}
+              ref={(n) => {
+                sparks.current[k] = n;
+              }}
+              r={1}
+              opacity={0}
+              fill="var(--color-lime-ink)"
+            />
+          ))}
           {STAGES.map((s, i) => (
             <circle
               key={s.name}
@@ -181,7 +249,7 @@ export function FlightPath() {
           </p>
         </div>
 
-        <ol className="relative grid grid-cols-12 gap-x-6 pt-16 pb-24 pl-14 md:pt-28 md:pb-40 md:pl-0" role="list">
+        <ol className="flight-stages relative grid grid-cols-12 gap-x-6 pt-16 pb-24 pl-14 md:pt-28 md:pb-40 md:pl-0" role="list">
           {STAGES.map((s, i) => (
             <li
               key={s.name}
@@ -190,8 +258,19 @@ export function FlightPath() {
               }}
               data-reached="false"
               style={{ gridRow: i + 1 }}
-              className={`group col-span-12 py-10 md:col-span-5 md:py-16 ${i % 2 ? "md:col-start-8" : "md:col-start-1"}`}
+              className={`group relative isolate col-span-12 py-10 md:col-span-5 md:py-16 ${i % 2 ? "md:col-start-8" : "md:col-start-1"}`}
             >
+              {/* A giant outlined numeral in a deeper layer behind the stage */}
+              <span
+                ref={(n) => {
+                  numerals.current[i] = n;
+                }}
+                aria-hidden
+                className="flight-numeral type-display"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="flight-card relative">
               <span className="type-meta text-muted">{String(i + 1).padStart(2, "0")}</span>
               <h3
                 ref={(n) => {
@@ -204,6 +283,7 @@ export function FlightPath() {
               </h3>
               <p className="mt-4 max-w-[28rem] text-ink-2">{s.line}</p>
               <p className="mt-3 text-muted" style={{ fontSize: "var(--text-small)" }}>{s.ends}</p>
+              </div>
             </li>
           ))}
         </ol>
