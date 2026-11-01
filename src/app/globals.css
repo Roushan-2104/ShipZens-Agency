@@ -1,26 +1,290 @@
+/* Hallmark · theme: custom · idea: "a swift in flight carries every idea from first spark to something real" · vibe: "cinematic flight, editorial calm, built to ship" · paper: night and porcelain · accent: lime signal, chromatic-lime · faces: Archivo wdth 100 to 125, IBM Plex Mono for metadata · posture: restrained · hero: cinematic, satin-steel Flightmark right, headline left, flight line to the tail · nav: wordmark left, four links and one action · footer: the landing, bird beside the final action · system: DESIGN.md */
+/* critique: two studios, one bird; lime only as the flight line, focus and a live state; no lime controls, no eyebrows, no tracked labels */
+/* Hallmark · answered F4 · the two fills are one primary in two studios: porcelain on night, ink on porcelain, never both on one screen */
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Editorial Studio */
+  --color-paper: oklch(96.1% 0.008 91.5);
+  --color-paper-2: oklch(93% 0.01 88);
+  --color-paper-3: oklch(89.5% 0.011 86);
+  --color-ink: oklch(18.7% 0.011 268.1);
+  --color-ink-2: oklch(38% 0.014 262);
+  --color-muted: oklch(50% 0.012 262);
+  --color-rule: oklch(18.7% 0.011 268.1 / 0.12);
+
+  /* Flight Studio */
+  --color-night: oklch(18.7% 0.011 268.1);
+  --color-night-2: oklch(23.5% 0.014 266);
+  --color-graphite: oklch(29.7% 0.016 264.3);
+  --color-steel: oklch(74.6% 0.013 259.8);
+  --color-atmosphere: oklch(81.4% 0.058 254.2);
+  --color-porcelain: oklch(96.1% 0.008 91.5);
+  --color-porcelain-hi: oklch(98.6% 0.006 91.5);
+  --color-night-floor: oklch(14.6% 0.01 268);
+  --color-rule-night: oklch(96.1% 0.008 91.5 / 0.12);
+  --color-line-night: oklch(96.1% 0.008 91.5 / 0.28);
+  --color-line-night-strong: oklch(96.1% 0.008 91.5 / 0.6);
+  --color-line-paper: oklch(18.7% 0.011 268.1 / 0.28);
+
+  /* Signal */
+  --color-lime: oklch(90.6% 0.17 124.7);
+  --color-lime-ink: oklch(46% 0.13 128);
+
+  /* Faces */
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-meta: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Type scale (fluid display, fixed body) */
+  --text-display-xl: clamp(3.25rem, 7.4vw, 8.25rem);
+  --text-display: clamp(2.5rem, 5.2vw, 5.5rem);
+  --text-display-s: clamp(2rem, 3.4vw, 3.5rem);
+  --text-lead: clamp(1.125rem, 1.35vw, 1.375rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.9375rem;
+  --text-meta: 0.8125rem;
+
+  /* Space */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --space-5xl: 200px;
+  --gutter: clamp(20px, 4vw, 64px);
+  --container: 1440px;
+
+  /* Shape */
+  --radius-control: 2px;
+  --control-h: 48px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* Layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-paper-3: var(--color-paper-3);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-muted: var(--color-muted);
+  --color-rule: var(--color-rule);
+  --color-night: var(--color-night);
+  --color-night-2: var(--color-night-2);
+  --color-graphite: var(--color-graphite);
+  --color-steel: var(--color-steel);
+  --color-atmosphere: var(--color-atmosphere);
+  --color-porcelain: var(--color-porcelain);
+  --color-lime: var(--color-lime);
+  --color-lime-ink: var(--color-lime-ink);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-meta);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---- Base: what the floor already decided ---- */
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  background: var(--color-night);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--color-night);
+  color: var(--color-porcelain);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  font-synthesis: none;
+  font-variation-settings: "wdth" 100;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 3px;
+  transition: none;
+}
+
+.studio-editorial :focus-visible {
+  outline-color: var(--color-lime-ink);
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+/* ---- Studios ---- */
+.studio-flight {
+  background: var(--color-night);
+  color: var(--color-porcelain);
+}
+
+.studio-editorial {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* The hero's room: air above, a floor a step darker below, behind the transparent 3D canvas */
+.hero-room {
+  background: linear-gradient(to bottom, var(--color-night) 68%, var(--color-night-floor) 100%);
+}
+
+/* ---- Containers ---- */
+.container-studio {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---- Display type ---- */
+.type-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variation-settings: "wdth" 118;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.type-meta {
+  font-family: var(--font-meta);
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Controls ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  height: var(--control-h);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-control);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--color-porcelain);
+  color: var(--color-ink);
+}
+
+.btn-primary:hover {
+  background: var(--color-porcelain-hi);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: currentColor;
+  border-color: var(--color-line-night);
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-line-night-strong);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.studio-editorial .btn-primary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.studio-editorial .btn-secondary {
+  border-color: var(--color-line-paper);
+}
+
+/* ---- Navigation ---- */
+.nav-link {
+  text-decoration: none;
+  color: var(--color-steel);
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.nav-link:hover {
+  color: var(--color-porcelain);
+}
+
+/* ---- Motion safety ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
