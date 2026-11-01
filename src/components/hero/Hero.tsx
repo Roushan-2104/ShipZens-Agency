@@ -221,7 +221,7 @@ export function Hero() {
           </p>
           <div data-rise className="mt-8 flex flex-wrap gap-3 md:mt-10">
             <a href="#contact" className="btn btn-primary">Start a project</a>
-            <a href="#work" className="btn btn-secondary">Explore the work</a>
+            <a href="#lab" className="btn btn-secondary">See the Lab</a>
           </div>
         </div>
       </div>

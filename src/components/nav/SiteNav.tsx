@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 
+// Work joins the bar once there is real client work to show (see DESIGN.md, content rules).
 const LINKS = [
-  { href: "#work", label: "Work" },
   { href: "#capabilities", label: "Capabilities" },
+  { href: "#process", label: "Process" },
   { href: "#lab", label: "Lab" },
   { href: "#about", label: "About" },
 ];

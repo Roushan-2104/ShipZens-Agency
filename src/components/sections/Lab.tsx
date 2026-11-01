@@ -94,7 +94,7 @@ const PROJECTS: { name: string; status: Status; kind: string; line: string; cove
     name: "Lajjha",
     status: "CONCEPT",
     kind: "3D storytelling store",
-    line: "An unsolicited reimagining of a jewellery label's store: four real pieces modelled in 3D, with a simple shop beneath.",
+    line: "An unsolicited redesign of a jewellery label's store, with four real pieces modelled in 3D.",
     cover: <LajjhaCover />,
     span: "md:col-span-7",
     ratio: "aspect-[4/3]",
@@ -103,7 +103,7 @@ const PROJECTS: { name: string; status: Status; kind: string; line: string; cove
     name: "Allure Interiors",
     status: "CONCEPT",
     kind: "Investor prototype",
-    line: "A marketplace for interior design, shown as a cinematic landing page and portals for each side, that runs offline.",
+    line: "An interior design marketplace, shown as a cinematic landing page and offline portals.",
     cover: <AllureCover />,
     span: "md:col-span-4 md:col-start-9 md:mt-40",
     ratio: "aspect-[4/3] md:aspect-[4/5]",
@@ -112,7 +112,7 @@ const PROJECTS: { name: string; status: Status; kind: string; line: string; cove
     name: "Rechitta",
     status: "CONCEPT",
     kind: "Cinematic launch site",
-    line: "A film-directed site for luxury property launches in Dubai, briefing brokers in six cities at the same moment.",
+    line: "A film-directed launch site for Dubai property, briefing brokers in six cities at once.",
     cover: <RechittaCover />,
     span: "md:col-span-5 md:col-start-2",
     ratio: "aspect-[4/3] md:aspect-[4/5]",
@@ -121,7 +121,7 @@ const PROJECTS: { name: string; status: Status; kind: string; line: string; cove
     name: "The Flightmark",
     status: "LIVE",
     kind: "Identity in 3D",
-    line: "Our own mark, sculpted in code from the same path as the logo. You met it at the top of this page.",
+    line: "Our mark, sculpted in code from the logo's own path. You met it up top.",
     cover: <FlightmarkCover />,
     span: "md:col-span-5 md:col-start-8 md:mt-56",
     ratio: "aspect-[4/3]",
@@ -176,7 +176,7 @@ export function Lab() {
 
   return (
     <section ref={section} id="lab" data-studio="editorial" className="studio-editorial relative" aria-labelledby="lab-title">
-      <div className="container-studio pt-24 pb-28 md:pt-36 md:pb-44">
+      <div className="container-studio pt-24 pb-28 md:pt-36 md:pb-60">
         <div className="grid grid-cols-12 gap-x-6">
           <h2 id="lab-title" className="type-display col-span-12 md:col-span-8" style={{ fontSize: "var(--text-display)" }}>
             Curiosity creates what&apos;s next.
