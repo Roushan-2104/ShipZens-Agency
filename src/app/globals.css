@@ -1,5 +1,6 @@
 /* Hallmark · theme: custom · idea: "a swift in flight carries every idea from first spark to something real" · vibe: "cinematic flight, editorial calm, built to ship" · paper: night and porcelain · accent: lime signal, chromatic-lime · faces: Archivo wdth 100 to 125, IBM Plex Mono for metadata · posture: restrained · hero: cinematic, satin-steel Flightmark right, headline left, flight line to the tail · nav: wordmark left, four links and one action · footer: the landing, bird beside the final action · system: DESIGN.md */
 /* critique: two studios, one bird; lime only as the flight line, focus and a live state; no lime controls, no eyebrows, no tracked labels */
+/* Hallmark · waive 82 · the 28 marks are 22 transient spark particles and 6 stage nodes, no quantity is counted · sparks shed from the flight line as the bird draws it */
 /* Hallmark · answered F4 · the two fills are one primary in two studios: porcelain on night, ink on porcelain, never both on one screen */
 @import "tailwindcss";
 
@@ -332,6 +333,17 @@ body {
   color: var(--color-ink);
 }
 
+/* ---- Capabilities: one live visual per discipline ---- */
+.cap-visual {
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+  transition: border-color var(--dur-long) var(--ease-out);
+}
+
+.cap-visual[data-on="true"] {
+  border-color: var(--color-line-paper);
+}
+
 /* ---- Flight Path: stage cards lean back until the bird reaches them ---- */
 .flight-stages {
   perspective: 1400px;
@@ -356,6 +368,7 @@ body {
   font-variation-settings: "wdth" 125;
   line-height: 1;
   letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
   color: transparent;
   -webkit-text-stroke: 1px var(--color-rule);
   pointer-events: none;
@@ -442,7 +455,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-3xs);
   color: var(--color-steel);
   font-size: var(--text-meta);
   line-height: 1.25;
@@ -636,9 +649,35 @@ body {
   text-underline-offset: 2px;
 }
 
-/* ---- Lab: real media, its control and status labels ---- */
+/* ---- Lab: real media in layers of depth, its control and status labels ---- */
+.lab-card {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The piece tilts toward the pointer (desktop); --rx/--ry are set from the pointer position */
 .lab-cover {
   position: relative;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 700ms var(--ease-out);
+}
+
+/* The footage moves against the tilt, so it reads as deeper than its frame */
+.lab-depth {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transition: transform 700ms var(--ease-out);
+}
+
+/* A hairline frame one layer behind, offset, moving half as far */
+.lab-frame {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  width: 100%;
+  border: 1px solid var(--color-line-paper);
+  transform: translate3d(calc(14px + var(--px, 0px) * -0.6), calc(14px + var(--py, 0px) * -0.6), 0);
+  transition: transform 700ms var(--ease-out);
+  pointer-events: none;
 }
 
 .lab-media {
@@ -648,6 +687,44 @@ body {
 
 li:hover > article .lab-media {
   transform: scale(1.035);
+}
+
+/* Scroll-driven: each piece opens as it arrives and its footage settles inside the frame */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lab-cover {
+      animation: lab-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+
+    .lab-depth {
+      animation: lab-settle linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes lab-open {
+  from {
+    clip-path: inset(18% 9% 0 9%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The drift never exceeds the overscale, so no edge of the frame ever shows */
+@keyframes lab-settle {
+  from {
+    scale: 1.1;
+    translate: 0 -3%;
+  }
+  to {
+    scale: 1.05;
+    translate: 0 1.5%;
+  }
 }
 
 .lab-clip-toggle {

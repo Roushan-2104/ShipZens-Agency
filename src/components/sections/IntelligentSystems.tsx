@@ -344,7 +344,7 @@ export function IntelligentSystems() {
 
           <div className="mt-10 flex flex-col items-start gap-6 border-t border-rule-night pt-8 md:flex-row md:items-center md:justify-between">
             <p className="max-w-[38rem] text-steel" style={{ fontSize: "var(--text-small)" }}>
-              Shown with sample data. Set up on your own accounts.
+              Sample data. Runs on your own accounts.
             </p>
             <button type="button" className="btn btn-secondary" onClick={play}>
               Run it again

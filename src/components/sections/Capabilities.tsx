@@ -2,27 +2,38 @@
 
 import gsap from "gsap";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ACTIVE_LINE, REDUCE_QUERY, clamp01, registerWaypoint } from "@/components/flight/flight";
 import { useNearViewport } from "@/lib/near";
+import { CapabilityVisual, type VisualKind } from "./CapabilityVisual";
 
-const CAPABILITIES = [
+const watchReduce = (cb: () => void) => {
+  const m = window.matchMedia(REDUCE_QUERY);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
+
+const CAPABILITIES: { name: string; line: string; items: string[]; visual: VisualKind }[] = [
   {
+    visual: "brand",
     name: "Brand & Identity",
     line: "Names, marks and systems that make you recognisable at a glance.",
     items: ["Brand strategy", "Identity systems", "Creative direction"],
   },
   {
+    visual: "web",
     name: "Websites & Digital Experiences",
     line: "Sites and stores that load fast and turn visitors into conversations.",
     items: ["Marketing websites", "Shopify stores", "Interactive experiences"],
   },
   {
+    visual: "product",
     name: "Product Engineering",
     line: "From first sketch to working MVP, then the platform it grows into.",
     items: ["UX and UI design", "MVPs and web apps", "Scalable platforms"],
   },
   {
+    visual: "ai",
     name: "AI & Automation",
     line: "Agents and workflows that take repetitive work off your team.",
     items: ["AI agents", "Workflow automation", "Integrations"],
@@ -44,10 +55,12 @@ export function Capabilities() {
   const rows = useRef<(HTMLLIElement | null)[]>([]);
   const names = useRef<(HTMLSpanElement | null)[]>([]);
   const indexes = useRef<(HTMLSpanElement | null)[]>([]);
+  const visuals = useRef<(HTMLDivElement | null)[]>([]);
   const [scrolled, setScrolled] = useState(-1);
   const [hovered, setHovered] = useState<number | null>(null);
   const active = hovered ?? scrolled;
   const near = useNearViewport(section);
+  const still = useSyncExternalStore(watchReduce, () => window.matchMedia(REDUCE_QUERY).matches, () => false);
   const activeRef = useRef(active);
   useEffect(() => {
     activeRef.current = active;
@@ -98,9 +111,9 @@ export function Capabilities() {
           const r = indexes.current[a]!.getBoundingClientRect();
           return { x: r.right + 14 + h * 0.5, y: r.top + r.height / 2 - 3, h, o: 1, heading: 0 };
         }
-        const rects = names.current[a]!.getClientRects();
-        const last = rects[rects.length - 1];
-        return { x: last.right + 24 + h * 0.5, y: last.top + last.height * 0.52, h, o: 1, heading: 0 };
+        // Perched on the top edge of the active discipline's visual.
+        const v = visuals.current[a]!.getBoundingClientRect();
+        return { x: v.left + h * 0.9, y: Math.max(v.top - h * 0.55, 84), h, o: 1, heading: 0 };
       },
     });
   }, []);
@@ -134,7 +147,7 @@ export function Capabilities() {
                 onPointerEnter={(e) => {
                   if (e.pointerType === "mouse") setHovered(i);
                 }}
-                className="grid grid-cols-12 gap-x-6 border-t border-rule py-8 md:py-12"
+                className="grid grid-cols-12 gap-x-6 border-t border-rule py-8 md:grid-rows-[auto_1fr] md:py-12"
               >
                 <span
                   ref={(n) => {
@@ -163,13 +176,23 @@ export function Capabilities() {
                     {c.name}
                   </span>
                 </h3>
-                <div className="col-span-12 mt-4 md:col-span-4 md:col-start-9 md:mt-1">
-                  <p className="text-ink-2">{c.line}</p>
+                <div className="col-span-12 mt-4 md:col-span-6 md:col-start-2 md:row-start-2 md:mt-6">
+                  <p className="max-w-[30rem] text-ink-2">{c.line}</p>
                   <ul className="mt-4 flex flex-col gap-1 text-muted" style={{ fontSize: "var(--text-small)" }} role="list">
                     {c.items.map((it) => (
                       <li key={it}>{it}</li>
                     ))}
                   </ul>
+                </div>
+                {/* Each discipline's own live visual */}
+                <div
+                  ref={(n) => {
+                    visuals.current[i] = n;
+                  }}
+                  className="cap-visual col-span-12 mt-8 aspect-[16/9] overflow-hidden md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:mt-0 md:aspect-[4/3]"
+                  data-on={on}
+                >
+                  <CapabilityVisual kind={c.visual} active={on} still={still} />
                 </div>
               </li>
             );

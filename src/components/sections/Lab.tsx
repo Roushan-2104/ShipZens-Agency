@@ -135,20 +135,25 @@ const PROJECTS: { name: string; status: Status; kind: string; line: string; cove
 export function Lab() {
   const section = useRef<HTMLElement>(null);
   const covers = useRef<(HTMLDivElement | null)[]>([]);
+  const items = useRef<(HTMLLIElement | null)[]>([]);
   const active = useRef(0);
   const hovered = useRef<number | null>(null);
   const near = useNearViewport(section);
 
   // The piece nearest the middle of the screen holds the bird, unless the pointer is on another.
+  // On wide screens the right-hand column drifts a little faster than the left: two layers of depth.
   useEffect(() => {
+    const reduce = window.matchMedia(REDUCE_QUERY);
     const tick = () => {
       if (!near.current) return;
       const mid = window.innerHeight / 2;
+      const layered = window.innerWidth >= 768 && !reduce.matches;
+      // Reads first: the cards' layout boxes (the li, which carries no transform of its own content).
+      const boxes = items.current.map((li) => li?.getBoundingClientRect() ?? null);
       let best = 0;
       let dist = Infinity;
-      covers.current.forEach((c, i) => {
-        if (!c) return;
-        const r = c.getBoundingClientRect();
+      boxes.forEach((r, i) => {
+        if (!r) return;
         const d = Math.abs(r.top + r.height / 2 - mid);
         if (d < dist) {
           dist = d;
@@ -156,6 +161,13 @@ export function Lab() {
         }
       });
       active.current = best;
+      // Then writes.
+      items.current.forEach((li, i) => {
+        const r = boxes[i];
+        if (!li || !r) return;
+        const off = layered && i % 2 ? (r.top + r.height / 2 - mid) * -0.08 : 0;
+        li.style.translate = off ? `0 ${off.toFixed(1)}px` : "";
+      });
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
@@ -184,7 +196,7 @@ export function Lab() {
             Curiosity creates what&apos;s next.
           </h2>
           <p className="col-span-12 mt-8 max-w-[30rem] self-end text-ink-2 md:col-span-4 md:col-start-9 md:mt-0" style={{ fontSize: "var(--text-lead)", lineHeight: 1.45 }}>
-            Concepts, experiments and things we build for ourselves, each labelled for what it is.
+            Concepts and experiments, each labelled for what it is.
           </p>
         </div>
 
@@ -192,22 +204,43 @@ export function Lab() {
           {PROJECTS.map((p, i) => (
             <li
               key={p.name}
+              ref={(n) => {
+                items.current[i] = n;
+              }}
               className={`col-span-12 ${p.span}`}
               onPointerEnter={(e) => {
                 if (e.pointerType === "mouse") hovered.current = i;
               }}
+              onPointerMove={(e) => {
+                // A gentle tilt toward the pointer; the footage and the frame behind move at other depths.
+                if (e.pointerType !== "mouse") return;
+                const card = covers.current[i];
+                if (!card) return;
+                const r = card.getBoundingClientRect();
+                const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+                const y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+                const art = card.parentElement!;
+                art.style.setProperty("--rx", `${(-y * 3.5).toFixed(2)}deg`);
+                art.style.setProperty("--ry", `${(x * 5).toFixed(2)}deg`);
+                art.style.setProperty("--px", `${(-x * 10).toFixed(1)}px`);
+                art.style.setProperty("--py", `${(-y * 8).toFixed(1)}px`);
+              }}
               onPointerLeave={() => {
                 hovered.current = null;
+                const art = covers.current[i]?.parentElement;
+                if (art) for (const v of ["--rx", "--ry", "--px", "--py"]) art.style.removeProperty(v);
               }}
             >
-              <article aria-labelledby={`lab-${i}`}>
+              <article aria-labelledby={`lab-${i}`} className="lab-card">
+                {/* A hairline frame a layer behind the piece */}
+                <span aria-hidden className={`lab-frame ${p.ratio}`} />
                 <div
                   ref={(n) => {
                     covers.current[i] = n;
                   }}
                   className={`lab-cover overflow-hidden bg-night ${p.ratio}`}
                 >
-                  {p.cover}
+                  <div className="lab-depth h-full w-full">{p.cover}</div>
                 </div>
                 <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
                   <span className={`lab-status type-meta ${p.status === "LIVE" ? "lab-status-live" : ""}`}>{p.status}</span>

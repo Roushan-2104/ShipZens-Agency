@@ -24,7 +24,7 @@ export const SYSTEMS: System[] = [
   {
     id: "triage",
     tab: "Inbox triage",
-    title: "Every email sorted, the important ones already drafted.",
+    title: "Every email sorted, the important ones drafted.",
     tools: ["Gmail", "OpenAI", "Slack"],
     nodes: [
       { id: "in", label: "New email", tool: "Gmail", icon: "mail", col: 0, row: 2 },
@@ -56,11 +56,11 @@ export const SYSTEMS: System[] = [
     ],
     run: [
       { id: "in", says: "A new email lands in Gmail." },
-      { id: "sort", says: "AI sorts it into one of five kinds." },
-      { id: "sales", says: "A sales enquiry, so it is labelled Sales." },
+      { id: "sort", says: "AI sorts it into five kinds." },
+      { id: "sales", says: "It is a sales enquiry." },
       { id: "draft", says: "AI drafts a reply." },
-      { id: "gmail", says: "The draft waits in Gmail for your OK." },
-      { id: "slack", says: "Your team gets a Slack heads-up." },
+      { id: "gmail", says: "The draft waits for your OK." },
+      { id: "slack", says: "Your team gets a heads-up." },
     ],
   },
   {
