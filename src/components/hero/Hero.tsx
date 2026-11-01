@@ -5,6 +5,8 @@ import gsap from "gsap";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Flightmark } from "@/components/brand/Flightmark";
+import { HANDOFF_END, clamp01, handoffPoint, registerWaypoint, smoothstep } from "@/components/flight/flight";
+import type { HeroExit } from "./BirdScene";
 
 gsap.registerPlugin(useGSAP);
 
@@ -69,6 +71,49 @@ export function Hero() {
 
   const onReady = useCallback(() => setStage("scene"), []);
 
+  /**
+   * The scroll exit. As the hero leaves, the 3D bird flies to the handoff point and flattens into the
+   * Flightmark; the canvas and its flight line fade, and the persistent SVG bird takes over in place.
+   */
+  const exit = useRef<HeroExit>({ e: 0, x: 0, y: 0, h: 44 });
+  const sceneFade = useRef<HTMLDivElement>(null);
+  const trailFade = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const section = root.current;
+    if (!section) return;
+    let raf = 0;
+    const update = () => {
+      const r = section.getBoundingClientRect();
+      const e = clamp01(-r.top / (r.height * HANDOFF_END));
+      const hp = handoffPoint(window.innerWidth, window.innerHeight);
+      exit.current = { e, x: hp.x - r.left, y: hp.y - r.top, h: hp.h };
+      // Under reduced motion the sculpture stays put and simply scrolls away with the page.
+      const moving = !still;
+      if (sceneFade.current) sceneFade.current.style.opacity = moving ? String(1 - smoothstep(0.86, 1, e)) : "1";
+      if (trailFade.current) trailFade.current.style.opacity = moving ? String(1 - smoothstep(0.1, 0.6, e)) : "1";
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    const unregister = registerWaypoint({
+      el: section,
+      pose: (vw, vh) => {
+        const hp = handoffPoint(vw, vh);
+        return { x: hp.x, y: hp.y, h: hp.h, o: still ? 0 : smoothstep(0.86, 1, exit.current.e), snap: true, heading: 0 };
+      },
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      unregister();
+    };
+  }, [still]);
+
   // The text block, measured in the section's own pixels, so the flight line can route around it.
   const textBlock = useRef<HTMLDivElement>(null);
   const avoid = useRef({ left: 0, top: 0, right: 0, bottom: 0, w: 0, h: 0 });
@@ -132,7 +177,7 @@ export function Hero() {
   );
 
   return (
-    <section ref={root} className="studio-flight hero-room relative isolate overflow-hidden" style={{ minHeight: "max(100svh, 640px)" }} aria-labelledby="hero-title">
+    <section ref={root} data-studio="flight" className="studio-flight hero-room relative isolate overflow-hidden" style={{ minHeight: "max(100svh, 640px)" }} aria-labelledby="hero-title">
       {/* Stage: the still Flightmark first, the 3D scene over it once ready */}
       <div className="absolute inset-0 -z-10" aria-hidden>
         {stage === "poster" ? (
@@ -141,7 +186,7 @@ export function Hero() {
           </div>
         ) : null}
         {/* The flight line: 2D and behind the bird, so it reads as a contrail running into the tail */}
-        <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+        <svg ref={trailFade} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
           <path
             ref={trailPath}
             fill="none"
@@ -154,8 +199,10 @@ export function Hero() {
           />
         </svg>
         {use3D ? (
-          <div className="absolute inset-0" style={{ opacity: stage === "scene" ? 1 : 0, transition: "opacity 700ms var(--ease-out)" }}>
-            <BirdScene still={still} onReady={onReady} active={active} onTrail={onTrail} />
+          <div ref={sceneFade} className="absolute inset-0">
+            <div className="absolute inset-0" style={{ opacity: stage === "scene" ? 1 : 0, transition: "opacity 700ms var(--ease-out)" }}>
+              <BirdScene still={still} onReady={onReady} active={active} onTrail={onTrail} exit={exit} />
+            </div>
           </div>
         ) : null}
         {/* Keeps the headline legible over the scene on small screens */}

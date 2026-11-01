@@ -11,9 +11,24 @@ const LINKS = [
   { href: "#about", label: "About" },
 ];
 
-/** Transparent over the hero, a solid surface once the page moves. Full-screen menu on small screens. */
+type Studio = "flight" | "editorial";
+
+/** The studio of the section under the bar, read from each section's data-studio. */
+function studioAt(y: number): Studio {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-studio]")) {
+    const r = el.getBoundingClientRect();
+    if (r.top <= y && r.bottom > y) return el.dataset.studio === "editorial" ? "editorial" : "flight";
+  }
+  return "flight";
+}
+
+/**
+ * Transparent over the hero; once the page moves, a solid surface in the studio of the section
+ * beneath it, a little shorter. Full-screen menu on small screens.
+ */
 export function SiteNav() {
   const [solid, setSolid] = useState(false);
+  const [studio, setStudio] = useState<Studio>("flight");
   const [open, setOpen] = useState(false);
   const firstLink = useRef<HTMLAnchorElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -22,7 +37,10 @@ export function SiteNav() {
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => setSolid(window.scrollY > 24));
+      raf = requestAnimationFrame(() => {
+        setSolid(window.scrollY > 24);
+        setStudio(studioAt(36));
+      });
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -49,17 +67,26 @@ export function SiteNav() {
     };
   }, [open]);
 
+  const surface = solid && !open;
+  const light = surface && studio === "editorial";
+
   return (
     <header
-      className="fixed inset-x-0 top-0 text-porcelain"
+      className={`fixed inset-x-0 top-0 ${light ? "studio-editorial" : ""}`}
       style={{
         zIndex: "var(--z-sticky-nav)",
-        background: solid && !open ? "var(--color-night)" : "transparent",
-        borderBottom: `1px solid ${solid && !open ? "var(--color-rule-night)" : "transparent"}`,
-        transition: "background-color var(--dur-long) var(--ease-out), border-color var(--dur-long) var(--ease-out)",
+        color: light ? "var(--color-ink)" : "var(--color-porcelain)",
+        background: surface ? (light ? "var(--color-paper)" : "var(--color-night)") : "transparent",
+        borderBottom: `1px solid ${surface ? (light ? "var(--color-rule)" : "var(--color-rule-night)") : "transparent"}`,
+        transition:
+          "background-color var(--dur-long) var(--ease-out), border-color var(--dur-long) var(--ease-out), color var(--dur-long) var(--ease-out)",
       }}
     >
-      <nav className="container-studio flex h-[72px] items-center justify-between" aria-label="Main">
+      <nav
+        className="container-studio flex items-center justify-between"
+        style={{ height: surface ? 60 : 72, transition: "height var(--dur-long) var(--ease-out)" }}
+        aria-label="Main"
+      >
         <Link href="/" className="relative" style={{ zIndex: 2 }} aria-label="Shipzens, home">
           <Logo className="h-[18px] w-auto md:h-[20px]" title="Shipzens" />
         </Link>
@@ -91,7 +118,7 @@ export function SiteNav() {
       <div
         id="site-menu"
         hidden={!open}
-        className="fixed inset-0 bg-night md:hidden"
+        className="studio-flight fixed inset-0 md:hidden"
         style={{ zIndex: 1 }}
       >
         <div className="container-studio flex h-full flex-col justify-between pt-[120px] pb-10">

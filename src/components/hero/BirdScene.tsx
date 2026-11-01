@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
@@ -87,7 +87,11 @@ type Props = {
    * (so the line can arrive between the tail prongs), and how much of the line to draw, 0 to 1.
    */
   onTrail?: (tail: { x: number; y: number }, behind: { x: number; y: number }, drawn: number) => void;
+  /** The scroll exit, written by the hero: progress 0 to 1, and the handoff point and mark height in canvas pixels. */
+  exit?: RefObject<HeroExit>;
 };
+
+export type HeroExit = { e: number; x: number; y: number; h: number };
 
 /** The notch of the tail fork in the bird's own space: the flight line meets the body here. */
 const TAIL_LOCAL = new THREE.Vector3(-13 * S, 0, 0);
@@ -133,12 +137,30 @@ function Space() {
   );
 }
 
-function Flight({ still, onReady, onTrail }: Props) {
+/** The flat Flightmark as drawn: planform to the camera, y running down like the SVG, banked nose-up. */
+const FLAT_Q = new THREE.Quaternion()
+  .setFromAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(-FLIGHTMARK_3D.bank))
+  .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
+/** Master units per SVG unit: the banked mark is normalised to 100 tall from about 83.5. */
+const MASTER_PER_SVG = 0.835;
+/** The SVG's box centre sits this far below the 3D pivot, as a fraction of the mark's height. */
+const PIVOT_DROP = 0.087;
+const PORCELAIN = "#f4f2ec";
+
+/** Scratch vectors for the frame loop. */
+const tmp = { pan: new THREE.Vector3(), look: new THREE.Vector3(), ray: new THREE.Vector3(), target: new THREE.Vector3() };
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+function Flight({ still, onReady, onTrail, exit }: Props) {
   const get = useThree((s) => s.get);
   const width = useThree((s) => s.size.width);
   const bird = useRef<THREE.Group>(null);
   const sweep = useRef<THREE.PointLight>(null);
   const state = useRef({ intro: still ? 1 : 0, pointerX: 0, pointerY: 0, camX: 0, camY: 0 });
+  /** The entrance's values, tweened by the timeline and read every frame. */
+  const prog = useRef({ env: 0, spark: 0, reveal: 0, pull: 0, bank: 0, trail: 0 });
+  const wing = useRef<THREE.Mesh>(null);
 
   /** Report where the tail is on screen; the hero draws the 2D flight line to it around its own type. */
   const drawTrail = useCallback(
@@ -166,48 +188,30 @@ function Flight({ still, onReady, onTrail }: Props) {
         roughness: 0.34,
         clearcoat: 0.5,
         clearcoatRoughness: 0.3,
+        emissive: PORCELAIN,
+        emissiveIntensity: 0,
       }),
     [],
   );
 
-  // Where the bird rests.
+  // Where the bird rests, and the camera's two framings: close on the wing, and the full composition.
   const narrow = width < 768;
-  const rest = useMemo(
-    () => (narrow ? new THREE.Vector3(0.05, 1.9, 0) : new THREE.Vector3(2.25, 0.3, 0)),
-    [narrow],
-  );
-
-  // Choreography: spark, reveal, takeoff, flight path, invitation.
-  useEffect(() => {
-    const b = bird.current!;
-    const light = sweep.current!;
-    const { camera, scene, invalidate } = get();
-    const cam = camera as THREE.PerspectiveCamera;
-
-    const p = { env: 0, spark: 0, reveal: 0, pull: 0, bank: 0, trail: 0 };
-    const apply = () => {
-      scene.environmentIntensity = p.env;
-      light.intensity = 28 * p.spark;
-      light.position.set(THREE.MathUtils.lerp(-1, 3.4, p.reveal) + rest.x - 1.6, 1.4, 1.6);
-      // Camera: from close on the wing to the full composition.
-      const near = new THREE.Vector3(rest.x + 0.4, rest.y + 0.55, 2.1);
-      const far = new THREE.Vector3(0, 0.25, narrow ? 13 : 7.6);
-      cam.position.lerpVectors(near, far, p.pull);
-      const lookNear = rest.clone().add(new THREE.Vector3(0.2, 0, 0));
-      const lookFar = new THREE.Vector3(narrow ? 0 : 0.55, narrow ? 0.6 : 0, 0);
-      cam.lookAt(new THREE.Vector3().lerpVectors(lookNear, lookFar, p.pull));
-      // Bird: from an edge-on blade, banking open into the settled glide.
-      b.position.set(rest.x - 0.6 * (1 - p.pull), rest.y + 0.2 * (1 - p.bank), rest.z);
-      b.rotation.set(
-        THREE.MathUtils.lerp(START_ROT.x, REST_ROT.x, p.bank),
-        THREE.MathUtils.lerp(START_ROT.y, REST_ROT.y, p.bank),
-        THREE.MathUtils.lerp(START_ROT.z, REST_ROT.z, p.bank),
-      );
-      drawTrail(b, cam, p.trail);
-      invalidate();
+  const frame = useMemo(() => {
+    const rest = narrow ? new THREE.Vector3(0.05, 1.9, 0) : new THREE.Vector3(2.25, 0.3, 0);
+    return {
+      rest,
+      near: new THREE.Vector3(rest.x + 0.4, rest.y + 0.55, 2.1),
+      far: new THREE.Vector3(0, 0.25, narrow ? 13 : 7.6),
+      lookNear: rest.clone().add(new THREE.Vector3(0.2, 0, 0)),
+      lookFar: new THREE.Vector3(narrow ? 0 : 0.55, narrow ? 0.6 : 0, 0),
     };
+  }, [narrow]);
 
-    const tl = gsap.timeline({ defaults: { ease: "power3.out" }, onUpdate: apply, onComplete: () => (state.current.intro = 1) });
+  // Choreography: spark, reveal, takeoff, flight path, invitation. The timeline only moves numbers.
+  useEffect(() => {
+    const { invalidate } = get();
+    const p = prog.current;
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" }, onUpdate: invalidate, onComplete: () => (state.current.intro = 1) });
     tl.to(p, { spark: 1, env: 0.12, duration: 0.8, ease: "power2.out" }, 0)
       .to(p, { reveal: 1, env: 0.35, duration: 1.4, ease: "power2.inOut" }, 0.8)
       .to(p, { pull: 1, duration: 1.9, ease: "power3.inOut" }, 1.6)
@@ -216,12 +220,12 @@ function Flight({ still, onReady, onTrail }: Props) {
       .to(p, { trail: 1, duration: 1.6, ease: "power2.inOut" }, 3.5);
 
     if (still) tl.progress(1);
-    apply();
+    invalidate();
     onReady?.();
     return () => {
       tl.kill();
     };
-  }, [get, rest, narrow, still, onReady, drawTrail]);
+  }, [get, still, onReady]);
 
   // Pointer: a small camera drift after the entrance, desktop only.
   useEffect(() => {
@@ -234,20 +238,69 @@ function Flight({ still, onReady, onTrail }: Props) {
     return () => window.removeEventListener("pointermove", onMove);
   }, [still, narrow]);
 
-  // Ambient glide after the entrance: a slow rise and roll, about 16s a cycle.
-  useFrame(({ clock, camera }) => {
-    if (still || state.current.intro < 1) return;
-    const t = clock.getElapsedTime();
-    const b = bird.current!;
-    b.position.y = rest.y + Math.sin(t * 0.39) * 0.045;
-    b.rotation.x = REST_ROT.x + Math.sin(t * 0.31) * 0.035;
+  /**
+   * Every frame: the entrance, then the ambient glide (a slow rise and roll, about 16s a cycle),
+   * then the scroll exit on top, where the sculpture flies to the handoff point and flattens
+   * into the Flightmark at exactly the size and place the SVG bird takes over.
+   */
+  useFrame(({ clock, camera, scene, size }) => {
+    const b = bird.current;
+    const light = sweep.current;
+    const material = wing.current?.material as THREE.MeshPhysicalMaterial | undefined;
+    if (!b || !light || !material) return;
+    const cam = camera as THREE.PerspectiveCamera;
+    const p = prog.current;
     const s = state.current;
-    s.camX += (s.pointerX * 0.22 - s.camX) * 0.035;
-    s.camY += (-s.pointerY * 0.12 - s.camY) * 0.035;
-    camera.position.x = s.camX;
-    camera.position.y = 0.25 + s.camY;
-    camera.lookAt(narrow ? 0 : 0.55, narrow ? 0.6 : 0, 0);
-    drawTrail(b, camera, 1);
+    const { rest, near, far, lookNear, lookFar } = frame;
+    const idle = !still && s.intro >= 1;
+    const t = clock.getElapsedTime();
+
+    if (idle) {
+      s.camX += (s.pointerX * 0.22 - s.camX) * 0.035;
+      s.camY += (-s.pointerY * 0.12 - s.camY) * 0.035;
+    }
+
+    const out = still ? undefined : exit?.current;
+    const k = out ? ease(Math.min(1, out.e / 0.92)) : 0;
+    // The camera follows the bird for a moment, then lets it go.
+    const follow = Math.sin(Math.PI * k);
+    tmp.pan.set(follow * 0.45, follow * 0.12, 0);
+
+    cam.position.lerpVectors(near, far, p.pull).add(tmp.pan);
+    cam.position.x += s.camX;
+    cam.position.y += s.camY;
+    cam.lookAt(tmp.look.lerpVectors(lookNear, lookFar, p.pull).add(tmp.pan));
+    cam.updateMatrixWorld();
+
+    // From an edge-on blade, banking open into the settled glide.
+    b.position.set(rest.x - 0.6 * (1 - p.pull), rest.y + 0.2 * (1 - p.bank) + (idle ? Math.sin(t * 0.39) * 0.045 : 0), rest.z);
+    b.rotation.set(
+      THREE.MathUtils.lerp(START_ROT.x, REST_ROT.x, p.bank) + (idle ? Math.sin(t * 0.31) * 0.035 : 0),
+      THREE.MathUtils.lerp(START_ROT.y, REST_ROT.y, p.bank),
+      THREE.MathUtils.lerp(START_ROT.z, REST_ROT.z, p.bank),
+    );
+    b.scale.setScalar(1);
+
+    if (out && k > 0) {
+      // The handoff point in the world, on the bird's own plane.
+      tmp.ray.set((out.x / size.width) * 2 - 1, 1 - (out.y / size.height) * 2, 0.5).unproject(cam).sub(cam.position).normalize();
+      tmp.target.copy(cam.position).addScaledVector(tmp.ray, (rest.z - cam.position.z) / tmp.ray.z);
+      const worldPerPx = (2 * cam.position.distanceTo(tmp.target) * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))) / size.height;
+      tmp.target.y += PIVOT_DROP * out.h * worldPerPx;
+      const flatScale = ((out.h / 100) * MASTER_PER_SVG * worldPerPx) / S;
+      b.position.lerp(tmp.target, k);
+      b.quaternion.slerp(FLAT_Q, k);
+      b.scale.setScalar(THREE.MathUtils.lerp(1, flatScale, k));
+    }
+
+    // The steel gives way to a flat porcelain silhouette as it becomes the mark.
+    scene.environmentIntensity = p.env * (1 - k);
+    light.intensity = 28 * p.spark * (1 - k);
+    light.position.set(THREE.MathUtils.lerp(-1, 3.4, p.reveal) + rest.x - 1.6, 1.4, 1.6);
+    material.metalness = 1 - 0.8 * k;
+    material.emissiveIntensity = 0.9 * k * k;
+
+    drawTrail(b, cam, p.trail);
   });
 
   return (
@@ -259,14 +312,14 @@ function Flight({ still, onReady, onTrail }: Props) {
       <directionalLight position={[4, 1.5, -5]} intensity={1.2} color={ATMOSPHERE} />
       <pointLight ref={sweep} distance={9} decay={1.6} color="#fff6e8" />
       <group ref={bird}>
-        <mesh geometry={wingGeo} material={material} />
+        <mesh ref={wing} geometry={wingGeo} material={material} />
         <mesh geometry={bodyGeo} material={material} />
       </group>
     </>
   );
 }
 
-export default function BirdScene({ still, onReady, active, onTrail }: Props & { active: boolean }) {
+export default function BirdScene({ still, onReady, active, onTrail, exit }: Props & { active: boolean }) {
   return (
     <Canvas
       dpr={[1, 1.75]}
@@ -281,7 +334,7 @@ export default function BirdScene({ still, onReady, active, onTrail }: Props & {
       }}
       aria-hidden
     >
-      <Flight still={still} onReady={onReady} onTrail={onTrail} />
+      <Flight still={still} onReady={onReady} onTrail={onTrail} exit={exit} />
     </Canvas>
   );
 }

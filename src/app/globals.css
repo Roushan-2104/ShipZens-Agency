@@ -75,6 +75,7 @@
   /* Layers */
   --z-base: 1;
   --z-raised: 10;
+  --z-flight: 200;
   --z-sticky-nav: 300;
   --z-modal: 400;
 }
@@ -275,6 +276,14 @@ a {
 
 .nav-link:hover {
   color: var(--color-porcelain);
+}
+
+.studio-editorial .nav-link {
+  color: var(--color-ink-2);
+}
+
+.studio-editorial .nav-link:hover {
+  color: var(--color-ink);
 }
 
 /* ---- Motion safety ---- */
