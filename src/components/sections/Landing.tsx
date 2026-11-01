@@ -1,19 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useSyncExternalStore } from "react";
-import { Logo } from "@/components/brand/Logo";
+import { useEffect, useRef } from "react";
 import { registerWaypoint } from "@/components/flight/flight";
-
-const noop = () => () => {};
-
-const LINKS = [
-  { href: "#capabilities", label: "Capabilities" },
-  { href: "#process", label: "Process" },
-  { href: "#systems", label: "AI systems" },
-  { href: "#lab", label: "Lab" },
-  { href: "#about", label: "About" },
-];
+import { SiteFooter } from "@/components/nav/SiteFooter";
 
 /**
  * The landing: the last call to action, where the bird comes down beside the button and stays,
@@ -40,11 +30,8 @@ export function Landing() {
     });
   }, []);
 
-  // The year is read in the browser only, so the static page never bakes in a stale one.
-  const year = useSyncExternalStore(noop, () => new Date().getFullYear(), () => null);
-
   return (
-    <section ref={section} id="contact" data-studio="flight" className="studio-flight hero-room relative" aria-labelledby="landing-title">
+    <section ref={section} id="landing" data-studio="flight" className="studio-flight hero-room relative" aria-labelledby="landing-title">
       <div className="container-studio pt-28 md:pt-44">
         <h2 id="landing-title" className="type-display max-w-[16ch]" style={{ fontSize: "var(--text-display-xl)" }}>
           Have something ambitious in mind?
@@ -60,36 +47,9 @@ export function Landing() {
             Book a discovery call
           </Link>
         </div>
-
-        <footer className="mt-32 border-t border-rule-night pt-12 pb-10 md:mt-48 md:pt-16">
-          <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between">
-            <Link href="/" aria-label="Shipzens, home" className="block w-fit">
-              <Logo className="h-auto w-[min(100%,520px)]" title="Shipzens" />
-            </Link>
-            <nav aria-label="Footer">
-              <ul className="flex flex-col gap-2" role="list">
-                {LINKS.map((l) => (
-                  <li key={l.href}>
-                    <a href={l.href} className="nav-link">
-                      {l.label}
-                    </a>
-                  </li>
-                ))}
-                <li>
-                  <Link href="/contact" className="nav-link">
-                    Contact
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
-          <div className="mt-16 flex flex-col gap-3 text-steel md:flex-row md:justify-between" style={{ fontSize: "var(--text-meta)" }}>
-            <p>&copy; {year ? `${year} ` : ""}Shipzens. Ideas in motion, built to ship.</p>
-            <a href="#top" className="nav-link w-fit">
-              Back to the top
-            </a>
-          </div>
-        </footer>
+        <div className="mt-32 md:mt-48">
+          <SiteFooter />
+        </div>
       </div>
     </section>
   );

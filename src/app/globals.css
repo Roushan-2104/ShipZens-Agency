@@ -31,6 +31,9 @@
   --color-lime: oklch(90.6% 0.17 124.7);
   --color-lime-ink: oklch(46% 0.13 128);
 
+  /* Feedback: form errors, on porcelain */
+  --color-error: oklch(50% 0.17 27);
+
   /* Lab covers: each project's own colours, used only on its cover */
   --color-lab-burgundy: oklch(33% 0.11 15);
   --color-lab-gold: oklch(80% 0.11 85);
@@ -139,24 +142,27 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1,
-h2,
-h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-  min-width: 0;
-}
+/* Element resets live in the base layer, so Tailwind's spacing utilities can override them. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
 
-p {
-  margin: 0;
-  text-wrap: pretty;
-}
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
 
-a {
-  color: inherit;
+  a {
+    color: inherit;
+  }
 }
 
 :focus-visible {
@@ -174,15 +180,17 @@ a {
   color: var(--color-ink);
 }
 
-/* ---- Studios ---- */
-.studio-flight {
-  background: var(--color-night);
-  color: var(--color-porcelain);
-}
+/* ---- Studios (a layer below utilities, so a section can still take its own background) ---- */
+@layer components {
+  .studio-flight {
+    background: var(--color-night);
+    color: var(--color-porcelain);
+  }
 
-.studio-editorial {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  .studio-editorial {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
 }
 
 /* The hero's room: air above, a floor a step darker below, behind the transparent 3D canvas */
@@ -375,6 +383,109 @@ a {
 .sys-step[data-state="active"] .sys-mark {
   background: var(--color-lime);
   border-color: var(--color-lime);
+}
+
+/* ---- Forms: the inquiry and the meeting picker ---- */
+.form-panel {
+  position: relative;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+@media (min-width: 768px) {
+  .form-panel {
+    padding: var(--space-xl) var(--space-2xl);
+  }
+}
+
+.field-label {
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.field-hint {
+  font-weight: 400;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.field-input {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-line-paper);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  transition: border-color var(--dur-short) var(--ease-out);
+}
+
+.field-input:hover {
+  border-color: var(--color-muted);
+}
+
+.field-input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.field-input::placeholder {
+  color: var(--color-muted);
+}
+
+.field-area {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field-error {
+  font-size: var(--text-small);
+  color: var(--color-error);
+}
+
+.field-choice {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-md);
+  border: 1px solid var(--color-line-paper);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+  cursor: pointer;
+  transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+.field-choice:has(input:checked) {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.field-choice:has(input:focus-visible) {
+  outline: 2px solid var(--color-lime-ink);
+  outline-offset: 3px;
+}
+
+.meeting-card {
+  display: block;
+  min-height: 100%;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-line-night);
+  border-radius: var(--radius-control);
+  color: var(--color-porcelain);
+  cursor: pointer;
+  transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+.meeting-card:hover {
+  border-color: var(--color-line-night-strong);
+}
+
+.meeting-card[aria-pressed="true"] {
+  border-color: var(--color-porcelain);
+  background: var(--color-night-2);
 }
 
 /* ---- Lab: covers and status labels ---- */

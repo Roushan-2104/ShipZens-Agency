@@ -6,10 +6,10 @@ import { Logo } from "@/components/brand/Logo";
 
 // Work joins the bar once there is real client work to show (see DESIGN.md, content rules).
 const LINKS = [
-  { href: "#capabilities", label: "Capabilities" },
-  { href: "#process", label: "Process" },
-  { href: "#lab", label: "Lab" },
-  { href: "#about", label: "About" },
+  { href: "/#capabilities", label: "Capabilities" },
+  { href: "/#process", label: "Process" },
+  { href: "/#lab", label: "Lab" },
+  { href: "/#about", label: "About" },
 ];
 
 type Studio = "flight" | "editorial";
@@ -69,7 +69,8 @@ export function SiteNav() {
   }, [open]);
 
   const surface = solid && !open;
-  const light = surface && studio === "editorial";
+  // Ink over porcelain sections even while the bar is still transparent; the open menu is always night.
+  const light = !open && studio === "editorial";
 
   return (
     <header
@@ -99,7 +100,7 @@ export function SiteNav() {
             </li>
           ))}
           <li>
-            <a href="#contact" className="btn btn-secondary" style={{ height: 40 }}>Let&apos;s talk</a>
+            <Link href="/contact" className="btn btn-secondary" style={{ height: 40 }}>Let&apos;s talk</Link>
           </li>
         </ul>
 
@@ -138,7 +139,7 @@ export function SiteNav() {
               </li>
             ))}
           </ul>
-          <a href="#contact" onClick={() => setOpen(false)} className="btn btn-primary w-full">Start a project</a>
+          <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-primary w-full">Start a project</Link>
         </div>
       </div>
     </header>

@@ -3,6 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Flightmark } from "@/components/brand/Flightmark";
 import { HANDOFF_END, clamp01, handoffPoint, registerWaypoint, smoothstep } from "@/components/flight/flight";
@@ -220,7 +221,7 @@ export function Hero() {
             Websites, products and AI systems, designed and built to ship.
           </p>
           <div data-rise className="mt-8 flex flex-wrap gap-3 md:mt-10">
-            <a href="#contact" className="btn btn-primary">Start a project</a>
+            <Link href="/contact" className="btn btn-primary">Start a project</Link>
             <a href="#lab" className="btn btn-secondary">See the Lab</a>
           </div>
         </div>
