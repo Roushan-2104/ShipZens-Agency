@@ -488,6 +488,48 @@ body {
   background: var(--color-night-2);
 }
 
+/* ---- Policy pages: one readable column ---- */
+.legal {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: 1.65;
+}
+
+.legal > * + * {
+  margin-top: var(--space-md);
+}
+
+.legal h2 {
+  margin-top: var(--space-2xl);
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 112;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+.legal h3 {
+  margin-top: var(--space-xl);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.legal ul {
+  padding-left: var(--space-lg);
+  list-style: disc;
+}
+
+.legal li + li {
+  margin-top: var(--space-xs);
+}
+
+.legal a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ---- Lab: covers and status labels ---- */
 .lab-cover-lajjha {
   background: var(--color-lab-burgundy);

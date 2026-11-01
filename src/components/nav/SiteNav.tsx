@@ -100,7 +100,7 @@ export function SiteNav() {
             </li>
           ))}
           <li>
-            <Link href="/contact" className="btn btn-secondary" style={{ height: 40 }}>Let&apos;s talk</Link>
+            <Link href="/contact" className="btn btn-secondary" style={{ height: 40 }}>Start a project</Link>
           </li>
         </ul>
 

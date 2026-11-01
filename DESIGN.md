@@ -43,6 +43,7 @@ Source brief: "SHIPZENS — Finalized Website & Creative Direction v1.0". Taglin
 - Easing `cubic-bezier(0.22, 1, 0.36, 1)` for arrivals; 120 / 220 / 420ms; the hero entrance runs about 6s but never blocks content.
 - GSAP drives choreography (ScrollTrigger, MotionPath); one persistent bird layer, no per-section birds.
 - Under `prefers-reduced-motion: reduce` every sequence shows its end state at once and the 3D renders one still frame.
+- The 3D bird stays on phones, by choice (1 Nov 2026), even though it costs the homepage about 1.5s of main-thread time in Lighthouse's simulated mobile run (score 67 with it, 93 without). It mounts after load when the browser is idle, the still Flightmark holds the stage until then, and low-memory, low-core and Save-Data devices get the still mark only.
 
 ## Waivers from Hallmark defaults (recorded, on purpose)
 - 3D camera parallax in the hero and scroll-linked bird flight: the brief makes the moving bird the identity; both stop under reduced motion and on low-power devices.

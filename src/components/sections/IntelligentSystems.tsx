@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { REDUCE_QUERY, registerWaypoint } from "@/components/flight/flight";
+import { track } from "@/lib/analytics";
 import { NODE_H, NODE_W, SYSTEMS, VIEW_H, VIEW_W, layout } from "./systems-data";
 
 /** Seconds per hop between stops, and the pause at each stop. */
@@ -164,6 +165,7 @@ export function IntelligentSystems() {
               tabIndex={i === sel ? 0 : -1}
               onClick={() => {
                 seen.current = true;
+                track("system_demo_run", { system: s.id });
                 if (i === sel) play();
                 else setSel(i);
               }}

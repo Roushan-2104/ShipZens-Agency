@@ -41,8 +41,8 @@ function sculpt(d: string, depth: number, bevel: number, mode: "wing" | "body") 
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel * 0.7,
-    bevelSegments: mode === "body" ? 10 : 6,
-    curveSegments: 48,
+    bevelSegments: mode === "body" ? 7 : 5,
+    curveSegments: 28,
     steps: 1,
   });
   geo.translate(-50, -50, -depth / 2);

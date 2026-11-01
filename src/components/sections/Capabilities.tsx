@@ -1,6 +1,7 @@
 "use client";
 
 import gsap from "gsap";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ACTIVE_LINE, REDUCE_QUERY, clamp01, registerWaypoint } from "@/components/flight/flight";
 
@@ -177,7 +178,7 @@ export function Capabilities() {
           <p className="max-w-[34rem] text-ink-2" style={{ fontSize: "var(--text-lead)", lineHeight: 1.45 }}>
             Not sure which you need? Most projects use two or three. We&apos;ll help you choose.
           </p>
-          <a href="#contact" className="btn btn-secondary">Talk it through</a>
+          <Link href="/contact" className="btn btn-secondary">Start a project</Link>
         </div>
       </div>
     </section>

@@ -67,7 +67,7 @@ export default function BrandPage() {
         {files.map((f) => (
           <figure key={f} className={`${ruled} m-0 p-6`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/brand/${f}`} alt={f} className="h-[120px] w-full object-contain" />
+            <img src={`/brand/${f}`} alt={`Shipzens ${f.replace(".svg", "").replace(/-/g, " ")}`} className="h-[120px] w-full object-contain" />
             <figcaption className="type-meta mt-3 text-muted">{f}</figcaption>
           </figure>
         ))}

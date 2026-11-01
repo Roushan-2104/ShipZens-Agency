@@ -58,6 +58,24 @@ export function Hero() {
   const use3D = useSyncExternalStore(noop, canRender3D, () => false);
   const still = useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE).matches, () => false);
   const [stage, setStage] = useState<Stage>("poster");
+  // The sculpture is built once the page has loaded and the browser is idle, so the type and buttons
+  // are usable first; the still Flightmark holds the stage until then.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    if (!use3D) return;
+    let handle = 0;
+    const go = () => {
+      const ric = window.requestIdleCallback;
+      handle = ric ? ric(() => setIdle(true), { timeout: 2500 }) : window.setTimeout(() => setIdle(true), 600);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      window.removeEventListener("load", go);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(handle);
+      window.clearTimeout(handle);
+    };
+  }, [use3D]);
   const [active, setActive] = useState(true);
   const time = useIndiaTime();
 
@@ -199,7 +217,7 @@ export function Hero() {
             style={{ strokeDashoffset: 1 }}
           />
         </svg>
-        {use3D ? (
+        {use3D && idle ? (
           <div ref={sceneFade} className="absolute inset-0">
             <div className="absolute inset-0" style={{ opacity: stage === "scene" ? 1 : 0, transition: "opacity 700ms var(--ease-out)" }}>
               <BirdScene still={still} onReady={onReady} active={active} onTrail={onTrail} exit={exit} />
@@ -217,7 +235,7 @@ export function Hero() {
             <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">ambitious</span></span>
             <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">ideas move.</span></span>
           </h1>
-          <p data-rise className="mt-6 max-w-[36rem] text-steel md:mt-8" style={{ fontSize: "var(--text-lead)", lineHeight: 1.45 }}>
+          <p className="mt-6 max-w-[36rem] text-steel md:mt-8" style={{ fontSize: "var(--text-lead)", lineHeight: 1.45 }}>
             Websites, products and AI systems, designed and built to ship.
           </p>
           <div data-rise className="mt-8 flex flex-wrap gap-3 md:mt-10">

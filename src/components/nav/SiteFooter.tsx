@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { CookieSettings } from "@/components/consent/ConsentBanner";
 
 const noop = () => () => {};
 
@@ -38,11 +39,28 @@ export function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <div className="mt-16 flex flex-col gap-3 text-steel md:flex-row md:justify-between" style={{ fontSize: "var(--text-meta)" }}>
+      <div className="mt-16 flex flex-col gap-4 text-steel md:flex-row md:items-center md:justify-between" style={{ fontSize: "var(--text-meta)" }}>
         <p>&copy; {year ? `${year} ` : ""}Shipzens. Ideas in motion, built to ship.</p>
-        <a href="#top" className="nav-link w-fit">
-          Back to the top
-        </a>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2" role="list">
+          <li>
+            <Link href="/privacy" className="nav-link">
+              Privacy
+            </Link>
+          </li>
+          <li>
+            <Link href="/terms" className="nav-link">
+              Terms
+            </Link>
+          </li>
+          <li>
+            <CookieSettings />
+          </li>
+          <li>
+            <a href="#top" className="nav-link">
+              Back to the top
+            </a>
+          </li>
+        </ul>
       </div>
     </footer>
   );

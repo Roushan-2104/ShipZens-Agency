@@ -10,8 +10,12 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * Without them, development logs the inquiry; production says plainly that the form is not connected.
  */
 export async function sendInquiry(_prev: InquiryState, form: FormData): Promise<InquiryState> {
-  // A field people never see: anything in it came from a bot. Pretend it worked.
+  // Two quiet bot checks, both answered with a pretend success: a field people never see, and a
+  // form sent faster than a person could fill it in (the page stamps when the form appeared).
   if (String(form.get("website_url") ?? "").trim()) return { status: "sent", message: "" };
+  // A missing stamp is let through (the honeypot still applies), so nobody is turned away silently.
+  const started = Number(form.get("started"));
+  if (started && Date.now() - started < 4000) return { status: "sent", message: "" };
 
   const get = (k: Field) => String(form.get(k) ?? "").trim();
   const data = {
@@ -38,6 +42,7 @@ export async function sendInquiry(_prev: InquiryState, form: FormData): Promise<
   if (!(CURRENCIES as readonly string[]).includes(data.currency)) errors.currency = "Please choose a currency.";
   if (!(TIMELINES as readonly string[]).includes(data.timeline)) errors.timeline = "Please choose a timeline.";
   if (data.links.length > 2000) errors.links = "Please keep the links under 2,000 characters.";
+  if ((data.description.match(/https?:\/\//g) ?? []).length > 3) errors.description = "Please put links in the reference box in the next step.";
   if (!(MEETINGS as readonly string[]).includes(data.meeting)) errors.meeting = "Please choose how you would like to talk.";
   if (Object.keys(errors).length) return { status: "error", message: "Please check the highlighted fields.", errors };
 

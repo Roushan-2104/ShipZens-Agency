@@ -1,8 +1,9 @@
 "use client";
 
-import { type ReactNode, useActionState, useRef, useState } from "react";
+import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 import { sendInquiry } from "@/app/contact/actions";
 import { BUDGETS, BUILDS, CURRENCIES, type Field, type InquiryState, MEETINGS, TIMELINES } from "@/app/contact/options";
+import { track } from "@/lib/analytics";
 
 const STEP_ONE: Field[] = ["name", "email", "company", "build", "description"];
 const initial: InquiryState = { status: "idle", message: "" };
@@ -33,11 +34,19 @@ export function InquiryForm() {
   const stepOne = useRef<HTMLDivElement>(null);
   const stepTwoTitle = useRef<HTMLHeadingElement>(null);
   const stepOneTitle = useRef<HTMLHeadingElement>(null);
+  const started = useRef<HTMLInputElement>(null);
+
+  // When the form appeared, for the server's too-fast-to-be-human check.
+  useEffect(() => {
+    if (started.current) started.current.value = String(Date.now());
+  }, []);
 
   const [state, action, pending] = useActionState(async (prev: InquiryState, form: FormData) => {
     const next = await sendInquiry(prev, form);
     // A problem with something asked in step one: take the visitor back to it.
     if (next.errors && STEP_ONE.some((f) => next.errors?.[f])) setStep(1);
+    // What was asked for and roughly how big, never who asked.
+    if (next.status === "sent") track("inquiry_sent", { build: String(form.get("build")), budget: String(form.get("budget")) });
     return next;
   }, initial);
 
@@ -79,6 +88,8 @@ export function InquiryForm() {
         <label htmlFor="website_url">Leave this empty</label>
         <input id="website_url" name="website_url" type="text" tabIndex={-1} autoComplete="off" />
       </div>
+      {/* No value prop: React must not reset the stamp when the step changes. */}
+      <input ref={started} type="hidden" name="started" />
 
       <p className="type-meta text-muted">Step {step} of 2</p>
 

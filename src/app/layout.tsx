@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import "./globals.css";
 
 // One family, width carries the hierarchy: expanded for display, normal for body.
@@ -26,10 +27,15 @@ export const metadata: Metadata = {
   },
   description:
     "Shipzens is an independent digital studio. We design websites, build products and engineer AI systems that move businesses forward.",
+  applicationName: "Shipzens",
+  alternates: { canonical: "/" },
   openGraph: {
     siteName: "Shipzens",
     type: "website",
+    locale: "en",
+    url: "/",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
@@ -40,7 +46,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${archivo.variable} ${plexMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ConsentBanner />
+      </body>
     </html>
   );
 }

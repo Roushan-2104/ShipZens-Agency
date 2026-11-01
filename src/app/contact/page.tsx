@@ -7,6 +7,7 @@ import { SiteNav } from "@/components/nav/SiteNav";
 export const metadata: Metadata = {
   title: "Start a project",
   description: "Tell Shipzens what you're building, or book a call. Websites, products and AI systems, designed and built to ship.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
