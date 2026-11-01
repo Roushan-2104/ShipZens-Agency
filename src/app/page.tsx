@@ -3,6 +3,7 @@ import { Hero } from "@/components/hero/Hero";
 import { SiteNav } from "@/components/nav/SiteNav";
 import { Capabilities } from "@/components/sections/Capabilities";
 import { FlightPath } from "@/components/sections/FlightPath";
+import { IntelligentSystems } from "@/components/sections/IntelligentSystems";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
         <Hero />
         <Capabilities />
         <FlightPath />
+        <IntelligentSystems />
       </main>
       <FlightLayer />
     </>

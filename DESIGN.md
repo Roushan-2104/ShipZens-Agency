@@ -52,4 +52,5 @@ Source brief: "SHIPZENS — Finalized Website & Creative Direction v1.0". Taglin
 ## Content rules
 - Never invent a client, logo, testimonial, metric or outcome. Trust, Selected Work and Client Voices stay hidden until real material exists.
 - Lab may show concept projects, always labelled LIVE, IN DEVELOPMENT, EXPERIMENT or CONCEPT.
+- The automation demos come from third-party templates (Astrawave), not our own builds. Present them as systems we set up for a client, shown with sample data; never say we made them or ran them for a client.
 - No prices. Inquiry budgets start at $500, USD by default.

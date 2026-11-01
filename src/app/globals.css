@@ -96,6 +96,8 @@
   --color-porcelain: var(--color-porcelain);
   --color-lime: var(--color-lime);
   --color-lime-ink: var(--color-lime-ink);
+  --color-rule-night: var(--color-rule-night);
+  --color-line-night: var(--color-line-night);
   --font-display: var(--font-display);
   --font-sans: var(--font-body);
   --font-mono: var(--font-meta);
@@ -284,6 +286,86 @@ a {
 
 .studio-editorial .nav-link:hover {
   color: var(--color-ink);
+}
+
+/* ---- Intelligent Systems: tabs, the workflow graph and its step list ---- */
+.sys-tab {
+  color: var(--color-steel);
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+  transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+
+.sys-tab:hover,
+.sys-tab[aria-selected="true"] {
+  color: var(--color-porcelain);
+}
+
+.sys-tab[aria-selected="true"] {
+  border-bottom-color: var(--color-porcelain);
+}
+
+.sys-edge {
+  stroke: var(--color-line-night);
+}
+
+.sys-run {
+  stroke: var(--color-lime);
+}
+
+.sys-node rect {
+  fill: var(--color-night-2);
+  stroke: var(--color-line-night);
+  transition: stroke var(--dur-short) var(--ease-out);
+}
+
+.sys-node text {
+  fill: var(--color-steel);
+  font-family: var(--font-body);
+  transition: fill var(--dur-short) var(--ease-out);
+}
+
+.sys-node .sys-tool {
+  font-family: var(--font-meta);
+}
+
+.sys-node[data-state="done"] rect {
+  stroke: var(--color-line-night-strong);
+}
+
+.sys-node[data-state="active"] rect {
+  stroke: var(--color-lime);
+}
+
+.sys-node[data-state="active"] text,
+.sys-node[data-state="done"] text {
+  fill: var(--color-porcelain);
+}
+
+.sys-step {
+  color: var(--color-steel);
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.sys-step[data-state="active"],
+.sys-step[data-state="done"] {
+  color: var(--color-porcelain);
+}
+
+.sys-mark {
+  background: var(--color-night);
+  border: 1px solid var(--color-line-night);
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+
+.sys-step[data-state="done"] .sys-mark {
+  background: var(--color-steel);
+  border-color: var(--color-steel);
+}
+
+.sys-step[data-state="active"] .sys-mark {
+  background: var(--color-lime);
+  border-color: var(--color-lime);
 }
 
 /* ---- Motion safety ---- */
