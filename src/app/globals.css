@@ -649,105 +649,367 @@ body {
   text-underline-offset: 2px;
 }
 
-/* ---- Lab: real media in layers of depth, its control and status labels ---- */
-.lab-card {
+/* ---- Lab: each piece runs as a line of type; the one in focus stops and opens below ---- */
+.lab-band {
   position: relative;
-  isolation: isolate;
-}
-
-/* The piece tilts toward the pointer (desktop); --rx/--ry are set from the pointer position */
-.lab-cover {
-  position: relative;
-  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 700ms var(--ease-out);
-}
-
-/* The footage moves against the tilt, so it reads as deeper than its frame */
-.lab-depth {
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
-  transition: transform 700ms var(--ease-out);
-}
-
-/* A hairline frame one layer behind, offset, moving half as far */
-.lab-frame {
-  position: absolute;
-  inset: 0 0 auto 0;
-  z-index: -1;
+  display: block;
   width: 100%;
-  border: 1px solid var(--color-line-paper);
-  transform: translate3d(calc(14px + var(--px, 0px) * -0.6), calc(14px + var(--py, 0px) * -0.6), 0);
-  transition: transform 700ms var(--ease-out);
-  pointer-events: none;
+  height: clamp(104px, 12vw, 172px);
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--color-ink);
+  background: transparent;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
 }
 
-.lab-media {
-  transform: scale(1.001);
-  transition: transform 900ms var(--ease-out);
+.lab-band[aria-pressed="true"] {
+  background: var(--color-night);
+  color: var(--color-lime);
 }
 
-li:hover > article .lab-media {
-  transform: scale(1.035);
+.lab-band:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: -6px;
 }
 
-/* Scroll-driven: each piece opens as it arrives and its footage settles inside the frame */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .lab-cover {
-      animation: lab-open linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
-    }
+.lab-band-tag {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: var(--gutter);
+  padding: 2px 8px;
+  border: 1px solid var(--color-ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  transition: background-color var(--dur-short) var(--ease-out);
+}
 
-    .lab-depth {
-      animation: lab-settle linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-    }
+.lab-band[aria-pressed="true"] .lab-band-tag {
+  background: var(--color-lime);
+}
+
+/* Moves only while the section is near the screen, and stops on the line in focus */
+.lab-band-track {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  width: max-content;
+  height: 100%;
+  padding-right: 0.32em;
+  font-size: clamp(52px, 8.6vw, 124px);
+  animation: lab-marquee var(--lab-speed, 34s) linear infinite;
+  animation-play-state: paused;
+}
+
+#lab[data-running] .lab-band-track {
+  animation-play-state: running;
+}
+
+#lab[data-running] .lab-band[aria-pressed="true"] .lab-band-track,
+#lab[data-running] .lab-band:hover .lab-band-track {
+  animation-play-state: paused;
+}
+
+@keyframes lab-marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 
-@keyframes lab-open {
+.lab-band-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lab-band-pill {
+  flex: none;
+  width: 1.95em;
+  height: 0.9em;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.lab-band-pill img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lab-band-kind {
+  flex: none;
+  padding: 0.5em 0.9em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-meta);
+  font-size: clamp(12px, 1.1vw, 16px);
+  white-space: nowrap;
+}
+
+.lab-band-star {
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-band-track {
+    animation: none;
+  }
+}
+
+.lab-now-media {
+  position: relative;
+}
+
+/* A live site in the panel: rendered at desktop width (--lab-s scales it into the frame) */
+.lab-site {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-night-2);
+}
+
+.lab-site[hidden] {
+  display: none;
+}
+
+.lab-site-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lab-site-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 810px;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  transform: scale(var(--lab-s, 0.5));
+  transform-origin: 0 0;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.lab-site-frame[data-ready] {
+  opacity: 1;
+}
+
+/* In the full-screen view the site is the real size and can be browsed */
+.lab-site-live .lab-site-frame {
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-site {
+    animation: lab-now-in 600ms var(--ease-out) both;
+  }
+}
+
+@keyframes lab-now-in {
   from {
-    clip-path: inset(18% 9% 0 9%);
+    clip-path: inset(0 0 0 100%);
   }
   to {
     clip-path: inset(0);
   }
 }
 
-/* The drift never exceeds the overscale, so no edge of the frame ever shows */
-@keyframes lab-settle {
-  from {
-    scale: 1.1;
-    translate: 0 -3%;
-  }
-  to {
-    scale: 1.05;
-    translate: 0 1.5%;
-  }
+.lab-now-actions {
+  position: absolute;
+  z-index: 1;
+  bottom: var(--space-sm);
+  right: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-.lab-clip-toggle {
-  position: absolute;
-  right: var(--space-sm);
-  bottom: var(--space-sm);
-  min-height: 36px;
+/* Opens the live site in a new tab */
+.lab-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: var(--space-sm);
+  border: 1px solid var(--color-lime);
+  border-radius: var(--radius-control);
+  background: var(--color-lime);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+.lab-visit:hover {
+  background: var(--color-night);
+  color: var(--color-lime);
+}
+
+.lab-visit:focus-visible {
+  outline-color: var(--color-lime);
+}
+
+/* Opens the piece in the full-screen view; both buttons always visible, so touch can find them */
+.lab-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
   padding-inline: var(--space-sm);
   border: 1px solid var(--color-line-night);
   border-radius: var(--radius-control);
   background: var(--color-night);
   color: var(--color-porcelain);
-  font-size: var(--text-meta);
   cursor: pointer;
-  transition: border-color var(--dur-short) var(--ease-out);
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
 }
 
-.lab-clip-toggle:hover {
-  border-color: var(--color-line-night-strong);
+.lab-expand:hover {
+  border-color: var(--color-lime);
+  color: var(--color-lime);
 }
 
-.lab-clip-toggle:focus-visible {
+.lab-expand:focus-visible {
   outline-color: var(--color-lime);
+}
+
+/* ---- Lab: the full-screen view (a native modal dialog, in the top layer) ---- */
+.lab-viewer {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-night-floor);
+  color: var(--color-porcelain);
+}
+
+.lab-viewer::backdrop {
+  background: var(--color-night-floor);
+}
+
+html:has(.lab-viewer[open]) {
+  overflow: hidden;
+}
+
+.lab-viewer-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(16px, 2.5vw, 32px);
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(16px, 2.5vw, 32px) var(--gutter);
+}
+
+.lab-viewer-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+/* As large as the screen allows while staying 16:9 */
+.lab-viewer-frame {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-night-2);
+}
+
+@supports (width: 1cqh) {
+  .lab-viewer-stage {
+    container-type: size;
+  }
+
+  .lab-viewer-frame {
+    width: min(100cqw, 100cqh * 16 / 9);
+  }
+}
+
+.lab-viewer-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-line-night);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-porcelain);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+.lab-viewer-btn:hover {
+  background: var(--color-porcelain);
+  color: var(--color-ink);
+}
+
+.lab-viewer-btn:focus-visible {
+  outline-color: var(--color-lime);
+}
+
+.lab-viewer .lab-status {
+  border-color: var(--color-line-night);
+  color: var(--color-porcelain);
+}
+
+.lab-viewer .lab-status-live {
+  border-color: var(--color-lime);
+  color: var(--color-lime);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-viewer[open] .lab-viewer-inner {
+    animation: lab-viewer-in 450ms var(--ease-out) both;
+  }
+
+  .lab-viewer-frame {
+    animation: lab-now-in 600ms var(--ease-out) both;
+  }
+}
+
+@keyframes lab-viewer-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.lab-now .lab-status {
+  border-color: var(--color-line-night);
+  color: var(--color-porcelain);
+}
+
+.lab-now .lab-status-live {
+  border-color: var(--color-lime);
+  color: var(--color-lime);
 }
 
 .lab-status {

@@ -120,6 +120,7 @@ export function SiteNav() {
       <div
         id="site-menu"
         hidden={!open}
+        data-lenis-prevent
         className="studio-flight fixed inset-0 md:hidden"
         style={{ zIndex: 1 }}
       >
