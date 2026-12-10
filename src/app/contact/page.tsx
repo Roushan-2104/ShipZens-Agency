@@ -5,8 +5,8 @@ import { SiteFooter } from "@/components/nav/SiteFooter";
 import { SiteNav } from "@/components/nav/SiteNav";
 
 export const metadata: Metadata = {
-  title: "Start a project",
-  description: "Tell Shipzens what you're building, or book a call. Websites, products and AI systems, designed and built to ship.",
+  title: "Talk to us",
+  description: "Tell Shipzens where your recruiters lose time, or book a call. AI automations for staffing and recruitment agencies, built on the tools you already use.",
   alternates: { canonical: "/contact" },
 };
 
@@ -19,10 +19,10 @@ export default function ContactPage() {
           <div className="container-studio grid grid-cols-12 gap-x-6 gap-y-14 pt-32 pb-20 md:pt-32 md:pb-20">
             <div className="col-span-12 md:col-span-5">
               <h1 id="contact-title" className="type-display" style={{ fontSize: "var(--text-display)" }}>
-                Tell us what you&apos;re building.
+                Tell us where your recruiters lose time.
               </h1>
               <p className="mt-8 max-w-[28rem] text-ink-2" style={{ fontSize: "var(--text-lead)", lineHeight: 1.45 }}>
-                Two short steps. We read every message ourselves and reply by email.
+                Two short steps. We read every message ourselves and reply by email with the workflow we&apos;d automate first.
               </p>
             </div>
             <div className="col-span-12 md:col-span-7">

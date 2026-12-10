@@ -2,10 +2,10 @@
 
 import { type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 import { sendInquiry } from "@/app/contact/actions";
-import { BUDGETS, BUILDS, CURRENCIES, type Field, type InquiryState, MEETINGS, TIMELINES } from "@/app/contact/options";
+import { ATS_LIST, BUDGETS, BUILDS, CURRENCIES, type Field, type InquiryState, MEETINGS, TEAM_SIZES, TIMELINES } from "@/app/contact/options";
 import { track } from "@/lib/analytics";
 
-const STEP_ONE: Field[] = ["name", "email", "company", "build", "description"];
+const STEP_ONE: Field[] = ["name", "email", "company", "team", "ats", "build", "description"];
 const initial: InquiryState = { status: "idle", message: "" };
 
 function Row({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
@@ -26,7 +26,7 @@ function Row({ id, label, hint, error, children }: { id: string; label: string; 
 }
 
 /**
- * The project inquiry, in two short steps: the project, then the details.
+ * The inquiry from a staffing agency, in two short steps: the agency and its bottleneck, then the details.
  * Step one is checked in the browser before moving on; everything is checked again on the server.
  */
 export function InquiryForm() {
@@ -46,7 +46,7 @@ export function InquiryForm() {
     // A problem with something asked in step one: take the visitor back to it.
     if (next.errors && STEP_ONE.some((f) => next.errors?.[f])) setStep(1);
     // What was asked for and roughly how big, never who asked.
-    if (next.status === "sent") track("inquiry_sent", { build: String(form.get("build")), budget: String(form.get("budget")) });
+    if (next.status === "sent") track("inquiry_sent", { build: String(form.get("build")), team: String(form.get("team")), budget: String(form.get("budget")) });
     return next;
   }, initial);
 
@@ -95,7 +95,7 @@ export function InquiryForm() {
 
       <div ref={stepOne} hidden={step !== 1} className="mt-3 flex flex-col gap-6">
         <h2 ref={stepOneTitle} tabIndex={-1} className="type-display outline-none" style={{ fontSize: "var(--text-display-s)", lineHeight: 1.05 }}>
-          The project
+          Your agency
         </h2>
         <div className="grid gap-6 md:grid-cols-2">
           <Row id="name" label="Your name" error={err("name")}>
@@ -106,10 +106,32 @@ export function InquiryForm() {
           </Row>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
-          <Row id="company" label="Company" hint="(optional)" error={err("company")}>
-            <input id="company" name="company" className="field-input" maxLength={160} autoComplete="organization" {...a11y("company")} />
+          <Row id="company" label="Agency name" error={err("company")}>
+            <input id="company" name="company" className="field-input" required maxLength={160} autoComplete="organization" {...a11y("company")} />
           </Row>
-          <Row id="build" label="What do you want to build?" error={err("build")}>
+          <Row id="team" label="How many recruiters?" error={err("team")}>
+            <select id="team" name="team" className="field-input" required defaultValue="" {...a11y("team")}>
+              <option value="" disabled>
+                Choose one
+              </option>
+              {TEAM_SIZES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </Row>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2 md:items-end">
+          <Row id="ats" label="Which ATS do you use?" error={err("ats")}>
+            <select id="ats" name="ats" className="field-input" required defaultValue="" {...a11y("ats")}>
+              <option value="" disabled>
+                Choose one
+              </option>
+              {ATS_LIST.map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+            </select>
+          </Row>
+          <Row id="build" label="What should we automate first?" error={err("build")}>
             <select id="build" name="build" className="field-input" required defaultValue="" {...a11y("build")}>
               <option value="" disabled>
                 Choose one
@@ -120,7 +142,7 @@ export function InquiryForm() {
             </select>
           </Row>
         </div>
-        <Row id="description" label="Tell us about it" error={err("description")}>
+        <Row id="description" label="Where do your recruiters lose the most time?" error={err("description")}>
           <textarea
             id="description"
             name="description"
@@ -129,7 +151,7 @@ export function InquiryForm() {
             minLength={20}
             maxLength={4000}
             rows={4}
-            placeholder="What it is, who it's for, and what a good outcome looks like."
+            placeholder="What happens today, step by step, and roughly how many hours a week it takes."
             {...a11y("description")}
           />
         </Row>
@@ -173,7 +195,7 @@ export function InquiryForm() {
             ))}
           </select>
         </Row>
-        <Row id="links" label="Reference links" hint="(optional: sites you like, your current site, a deck)" error={err("links")}>
+        <Row id="links" label="Links" hint="(optional: your website, careers page, or a doc about your process)" error={err("links")}>
           <textarea id="links" name="links" className="field-input field-area" maxLength={2000} rows={3} {...a11y("links")} />
         </Row>
         <fieldset className="flex flex-col gap-3" aria-describedby={err("meeting") ? "meeting-error" : undefined}>
